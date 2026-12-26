@@ -54,11 +54,41 @@ export function replace(d){S.D=norm(d);touch();flush()}
 
 /* GitHub 비공개 저장소 */
 export const tok=()=>ls.get(K+'-tok','sessionStorage')||ls.get(K+'-tok')||'';
+/* GitHub 로그인. 접근 토큰은 8시간짜리이고 갱신 토큰으로 자동으로 새로 받는다. */
+import{AUTH as SRV,REPO}from'./config.js?v=8';
+export const AUTH=SRV,GHWEB='https://github.com';
+const AK=K+'-auth',where=()=>ls.get(AK,'sessionStorage')?'sessionStorage':'localStorage';
+export const auth=()=>{try{return JSON.parse(ls.get(AK,where()))}catch{return null}};
+const setAuth=(o,keep)=>{ls.set(AK,null);ls.set(AK,null,'sessionStorage');if(o)ls.set(AK,JSON.stringify(o),keep?'localStorage':'sessionStorage')};
+const srv=async(p,b)=>{let r;try{r=await fetch(AUTH+p,{cache:'no-store',...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})})}catch{throw Error('로그인 서버에 연결할 수 없습니다. 인터넷 연결을 확인하세요.')}let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(Error(j.error==='wrong_account'?'이 앱의 주인 계정이 아닙니다. 다른 GitHub 계정으로 로그인했는지 확인하세요.':`로그인하지 못했습니다. 다시 시도하세요. (${j.error||r.status})`),{code:j.error,st:r.status});return j};
+const keepAuth=(j,keep,slug)=>{setTok(j.access_token,keep);setAuth({t:j.access_token,r:j.refresh_token||'',exp:j.expires_in?Date.now()+j.expires_in*1e3:0,slug},keep)};
+/* 만료가 가까우면 새로 받는다. 갱신 토큰은 한 번만 쓸 수 있으므로 여러 탭이 동시에 쓰지 않게 잠근다. */
+const zz=n=>new Promise(r=>setTimeout(r,n));
+async function fresh(force){const a=auth();if(!a)return;if(a.dead)throw Error('GitHub 로그인이 끝났습니다. 다시 로그인하세요.');if(!a.r||!force&&(!a.exp||a.exp-Date.now()>3e5))return;
+  const go=async()=>{const b=auth();if(!b||b.t!==a.t)return;const keep=where()==='localStorage';try{keepAuth(await srv('/refresh',{refresh_token:b.r}),keep,b.slug)}catch(e){if(e.st===400){/* 다른 탭이 방금 갱신했는데 저장소 반영이 늦은 경우 */await zz(500);if(auth()?.t!==b.t)return;setAuth({...b,dead:true},keep);throw Error('GitHub 로그인이 끝났습니다. 다시 로그인하세요.')}throw e}};
+  if(!navigator.locks)return go();if(await navigator.locks.request(AK,{ifAvailable:true},l=>l&&go().then(()=>true)))return;return navigator.locks.request(AK,()=>zz(150).then(go))}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),rnd=()=>b64u(crypto.getRandomValues(new Uint8Array(32)));
+export async function login(keep=true){if(S.sync.state!=='busy')say('busy','GitHub로 이동하는 중');try{const c=await srv('/');flush();ls.set(AK+'-keep',keep?'1':'0','sessionStorage');if(!c.ready){location.href=AUTH+'/setup';return}
+  const v=rnd(),state=rnd();ls.set(AK+'-go',JSON.stringify({v,state,slug:c.slug,hash:location.hash}),'sessionStorage');
+  location.href=GHWEB+'/login/oauth/authorize?'+new URLSearchParams({client_id:c.client_id,redirect_uri:location.origin+location.pathname,state,scope:'offline_access',code_challenge:b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),code_challenge_method:'S256',allow_signup:'false'})}catch(e){say('error',e.message)}}
+export const installURL=()=>`${GHWEB}/apps/${auth()?.slug||''}/installations/new`;
+/* GitHub에서 돌아왔을 때. 처리했으면 true */
+export async function back(){const q=new URLSearchParams(location.search);if(!AUTH)return false;const clean=h=>{history.replaceState(null,'',location.pathname+(h||location.hash));dispatchEvent(new Event('hashchange'))};
+  if(q.get('login')){clean('#/settings');await login(ls.get(AK+'-keep','sessionStorage')!=='0');return true}
+  if(q.get('installed')){clean('#/settings');return false}
+  if(!q.get('code')&&!q.get('error')||!q.get('state'))return false;
+  let g=null;try{g=JSON.parse(ls.get(AK+'-go','sessionStorage'))}catch{}ls.set(AK+'-go',null,'sessionStorage');clean(g?.hash||'#/settings');
+  if(!g||g.state!==q.get('state')){say('error','로그인을 시작한 화면과 달라 멈췄습니다. 다시 로그인하세요.');return true}
+  if(q.get('error')){say('off');toast('GitHub 로그인을 취소했습니다');return true}
+  say('busy','로그인하는 중');try{const j=await srv('/token',{code:q.get('code'),verifier:g.v});ls.set(K+'-exp',null);keepAuth(j,ls.get(AK+'-keep','sessionStorage')!=='0',g.slug);if(!S.meta.repo)S.meta={repo:home,dirty:!!S.D};ls.set(K+'-sync',JSON.stringify(S.meta))}catch(e){say('error',e.message);return true}
+  await sync();if(S.sync.state==='ok')toast('GitHub로 로그인했습니다. 이제 자동으로 저장됩니다');else if(S.sync.install)location.href=installURL();/* 처음에는 사용할 저장소를 고르는 화면으로 이어 간다 */return true}
 export function setTok(t,keep){ls.set(K+'-tok',keep?t:null);ls.set(K+'-tok',keep?null:t,'sessionStorage')}
 const b64=s=>{let r='';for(const b of new TextEncoder().encode(s))r+=String.fromCharCode(b);return btoa(r)},u64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-async function gh(path,o={}){let r;try{r=await fetch('https://api.github.com/repos/'+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}})}catch{throw Error('GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하세요.')}
+async function gh(path,o={},again){await fresh(again);let r;try{r=await fetch('https://api.github.com/repos/'+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}})}catch{throw Error('GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하세요.')}
   const x=/^(\d{4}-\d\d-\d\d)/.exec(r.headers.get('github-authentication-token-expiration')||'');if(x)ls.set(K+'-exp',x[1]);
   if(r.status===404&&o.miss)return null;
+  if(r.status===401&&auth()?.r&&!again)return gh(path,o,true);
+  if(r.status===404&&auth())throw Object.assign(Error(`${S.meta.repo.split('/')[1]} 저장소를 쓸 수 있게 허용해야 합니다.`),{install:true});
   if(!r.ok)throw Error({401:'토큰이 맞지 않거나 만료됐습니다. 설정에서 새 토큰을 넣으세요.',403:'토큰 권한이 부족합니다. Contents 읽기·쓰기 권한이 필요합니다.',404:`저장소를 열 수 없습니다. 토큰 화면의 Only select repositories에서 ${S.meta.repo.split('/')[1]}를 골랐는지 확인하세요.`,409:'다른 기기에서 방금 바꿨습니다. 다시 동기화하세요.'}[r.status]||`GitHub 오류 ${r.status}`);return r.json()}
 const say=(state,msg='')=>{S.sync={state,msg};bump()};
 let busy=false,remote=null;
@@ -76,17 +106,17 @@ export async function sync(force){
     else if(r.sha===S.meta.sha)S.meta.dirty?await push():done(r.sha);
     else if(S.meta.sha&&!S.meta.dirty)pull();
     else say('conflict','이 기기와 저장소의 내용이 다릅니다');
-  }catch(e){say('error',e.message)}finally{busy=false}
+  }catch(e){say('error',e.message);if(e.install)S.sync.install=true}finally{busy=false}
 }
 export const owner=/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'';
-export const home=owner?owner+'/job-tracker-data':'';
+export const home=REPO||(owner?owner+'/job-tracker-data':'');
 export const tokenURL=r=>`https://github.com/settings/personal-access-tokens/new?name=job-tracker&description=${encodeURIComponent('취업 준비 관리 동기화')}&target_name=${encodeURIComponent((r||'').split('/')[0])}&expires_in=366&contents=write`;
 /* 토큰 화면에서 복사해 온 값인지 확인한다 */
 export const isTok=s=>/^(github_pat_\w{30,}|gh[a-z]_\w{30,})$/.test(s);
 /* 토큰 만료까지 남은 날. GitHub가 알려 준 날짜, 없으면 연결한 날부터 366일로 본다. */
-export const tokLeft=()=>{const e=ls.get(K+'-exp');return tok()&&e?num(e)-num(now()):null};
-export const connect=(repo,t,keep)=>{if(repo!==S.meta.repo)S.meta={repo,dirty:!!S.D};if(t)ls.set(K+'-exp',day(num(now())+366));if(t||keep!==!!ls.get(K+'-tok'))setTok(t||tok(),keep);ls.set(K+'-sync',JSON.stringify(S.meta));return sync()};
-export const disconnect=()=>{setTok(null,false);ls.set(K+'-tok',null);S.meta={dirty:true};ls.set(K+'-sync',JSON.stringify(S.meta));say('off')};
+export const tokLeft=()=>{const e=ls.get(K+'-exp');return tok()&&!auth()&&e?num(e)-num(now()):null};
+export const connect=(repo,t,keep)=>{if(repo!==S.meta.repo)S.meta={repo,dirty:!!S.D};if(t){setAuth(null);ls.set(K+'-exp',day(num(now())+366))}if(t||keep!==!!ls.get(K+'-tok'))setTok(t||tok(),keep);ls.set(K+'-sync',JSON.stringify(S.meta));return sync()};
+export const disconnect=()=>{setAuth(null);setTok(null,false);ls.set(K+'-tok',null);S.meta={dirty:true};ls.set(K+'-sync',JSON.stringify(S.meta));say('off')};
 
 export const file=(n,t,s)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 export function ics(D){const q=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),by=x=>new TextEncoder().encode(x).length,fold=s=>by(s)<=75?s:[...s].reduce((a,c)=>{if(by(a.at(-1)+c)>75)a.push(' ');a[a.length-1]+=c;return a},['']).join('\r\n'),d8=n=>day(n).replace(/-/g,''),t=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
