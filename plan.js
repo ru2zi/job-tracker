@@ -1,17 +1,17 @@
 /* 계획: 목표, 이번 주, 할 일, 돌아보기 */
 import{html,useState}from'./preact-htm.js';
-import*as M from'./store.js?v=18';
-import{I,Tabs,Form,Opts,Mono,open,go,cls,rm,editTask,tick,Dot}from'./app.js?v=18';
-import{Do}from'./assistant.js?v=18';
-import{Auto}from'./size.js?v=18';
+import*as M from'./store.js?v=19';
+import{I,Tabs,Form,Opts,Mono,open,go,cls,rm,editTask,tick,Dot}from'./app.js?v=19';
+import{Do}from'./assistant.js?v=19';
+import{Auto}from'./size.js?v=19';import{lessons,Lesson}from'./more.js?v=19';
 const{S,uid,now,num,gap,md,day,change,log,toast,AREAS,STAGES}=M;
 const co=id=>S.D.companies.find(c=>c.id===id),TODAY=()=>num(now());
 export const monday=(n=TODAY())=>n-(new Date(n*864e5).getUTCDay()+6)%7;
 const WD=['월','화','수','목','금','토','일'],hm=m=>m<60?`${m}분`:`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`;
 /* 무엇으로 재는가. 직접 세지 않아도 앱의 기록에서 계산한다. */
 const SUM=p=>p.parts.reduce((a,x)=>a+(+x.ok||0),0),mocks=t=>S.D.study.filter(s=>s.k==='mock'&&(!t||s.test===t));
-export const SRC={tasks:['연결한 할 일',''],habit:['매주 반복 (직접 체크)','회'],mockw:['매주 모의고사 (공부 기록에서)','회'],apply:['지원서를 낸 회사','곳'],essays:['완료한 자기소개서 문항','개'],gsat:['GSAT 최고 점수 (맞은 문항)','개'],skct:['SKCT 최고 점수 (맞은 문항)','개'],code:['혼자 해결한 코딩 문제','개'],manual:['직접 입력','']};
-const COUNT={apply:()=>S.D.companies.filter(c=>STAGES.findIndex(s=>s[0]===c.stage)>=2&&c.stage!=='종료'||c.steps[0]?.done||S.D.logs.some(l=>l.co===c.id&&l.type==='상태'&&/에서 (제출|필기|면접|합격)/.test(l.text))).length,essays:()=>S.D.essays.filter(e=>e.status==='완료').length,gsat:()=>Math.max(0,...mocks('GSAT').map(SUM)),skct:()=>Math.max(0,...mocks('SKCT').map(SUM)),code:()=>S.D.study.filter(s=>s.k==='code'&&s.res==='혼자 해결').length};
+export const SRC={tasks:['연결한 할 일',''],habit:['매주 반복 (직접 체크)','회'],mockw:['매주 모의고사 (공부 기록에서)','회'],apply:['지원서를 낸 회사','곳'],essays:['완료한 자기소개서 문항','개'],gsat:['GSAT 최고 점수 (맞은 문항)','개'],skct:['SKCT 최고 점수 (맞은 문항)','개'],code:['혼자 해결한 코딩 문제','개'],ccode:['공부 일정의 코딩 문제','개'],manual:['직접 입력','']};
+const COUNT={apply:()=>S.D.companies.filter(c=>STAGES.findIndex(s=>s[0]===c.stage)>=2&&c.stage!=='종료'||c.steps[0]?.done||S.D.logs.some(l=>l.co===c.id&&l.type==='상태'&&/에서 (제출|필기|면접|합격)/.test(l.text))).length,essays:()=>S.D.essays.filter(e=>e.status==='완료').length,gsat:()=>Math.max(0,...mocks('GSAT').map(SUM)),skct:()=>Math.max(0,...mocks('SKCT').map(SUM)),ccode:()=>S.D.course.filter(c=>c.k==='code'&&c.done).length,code:()=>S.D.study.filter(s=>s.k==='code'&&s.res==='혼자 해결').length};
 export const weekly=g=>g.src==='habit'||g.src==='mockw';
 export const linked=g=>S.D.tasks.filter(t=>t.goal===g.id).sort((a,b)=>a.done-b.done||((a.date||'9')<(b.date||'9')?-1:1));
 /* 한 주에 한 날짜들. 모의고사는 같은 날 두 번 풀면 두 번으로 센다. */
@@ -44,12 +44,13 @@ function Row({t,move,date=true}){const g=S.D.goals.find(x=>x.id===t.goal),late=!
   ${move&&!t.done&&html`<div class="mv">${[['오늘',TODAY()],['내일',TODAY()+1],['다음 주',monday()+7]].map(([l,n])=>html`<button class="opt" onClick=${()=>setDate(t,day(n))}>${l}</button>`)}</div>`}</li>`}
 
 const phase=n=>S.D.phases.find(p=>num(p.from)<=n+6&&num(p.to)>=n);
-function Week(){const[o,setO]=useState(0),[over,setOver]=useState(-1),w=monday()+o*7,D=S.D,T=D.tasks,inW=t=>t.date&&num(t.date)>=w&&num(t.date)<w+7,L=T.filter(inW),late=o===0?T.filter(t=>!t.done&&t.date&&gap(t.date)<0&&num(t.date)<w):[],un=T.filter(t=>!t.done&&!t.date),hs=D.goals.filter(g=>weekly(g)&&on(g,w)),ph=phase(w),cap=Object.values(ph?.hours||{}).reduce((a,b)=>a+ +b,0)*60,need=[...L,...late].filter(t=>!t.done).reduce((a,t)=>a+(+t.min||0),0),blank=[...L,...late].filter(t=>!t.done&&!t.min).length,st=[...L,...late].filter(t=>t.star);
+function Week(){const[o,setO]=useState(0),[over,setOver]=useState(-1),w=monday()+o*7,D=S.D,T=D.tasks,inW=t=>t.date&&num(t.date)>=w&&num(t.date)<w+7,L=T.filter(inW),late=o===0?T.filter(t=>!t.done&&t.date&&gap(t.date)<0&&num(t.date)<w):[],un=T.filter(t=>!t.done&&!t.date),hs=D.goals.filter(g=>weekly(g)&&on(g,w)),ph=phase(w),cap=Object.values(ph?.hours||{}).reduce((a,b)=>a+ +b,0)*60,ls=lessons(day(w),o===0),need=[...L,...late,...ls].filter(t=>!t.done).reduce((a,t)=>a+(+t.min||0),0),blank=[...L,...late].filter(t=>!t.done&&!t.min).length,st=[...L,...late].filter(t=>t.star);
   return html`<div class="row between wrap" style="margin-bottom:6px"><div class="row"><button class="ib" aria-label="지난주" onClick=${()=>setO(o-1)}><${I} n="chevron-left"/></button><h2 class="num">${md(day(w)).replace(/ .*/,'')} ~ ${md(day(w+6)).replace(/ .*/,'')}</h2><button class="ib" aria-label="다음 주" onClick=${()=>setO(o+1)}><${I} n="chevron-right"/></button>${o!==0&&html`<button class="btn bare" onClick=${()=>setO(0)}>이번 주로</button>`}</div><${Do} e="high" t="이 주 계획 세우기" q=${`${day(w)}부터 ${day(w+6)}까지의 계획을 세워 줘. 목표별 진행 상태와 기한, 밀린 일, 시기의 주간 시간을 보고 이 주에 할 일을 요일별로 제안해 줘. 이미 있는 할 일은 날짜를 옮기고, 빠진 것만 새로 추가해 줘.`}/></div>
   <p class=${cls('small',cap&&need>cap?'seal':'mute')}>${ph?`${ph.name} 시기입니다. ${ph.goal} `:''}${cap?`쓸 수 있는 시간 ${hm(cap)}`:''}${need?`${cap?', ':''}적어 둔 할 일 ${hm(need)}`:''}${cap&&need>cap?'. 계획이 시간을 넘습니다. 몇 개를 다음 주로 옮기세요.':''}${blank&&need?` (시간을 적지 않은 할 일 ${blank}개는 빼고 계산)`:''}</p>
   ${st.length>0&&html`<section class="sec stz"><h2>꼭 끝낼 일</h2><ul>${st.map(t=>html`<${Row} t=${t} key=${t.id}/>`)}</ul></section>`}
   ${late.length>0&&html`<section class="sec"><h2 class="seal">밀린 일 ${late.length}개</h2><p class="mute small">언제 할지 다시 정하거나, 할 필요가 없어졌으면 눌러서 삭제하세요.</p><ul>${late.map(t=>html`<${Row} t=${t} key=${t.id} move/>`)}</ul></section>`}
   ${hs.length>0&&html`<section class="sec"><h2>매주 반복</h2>${hs.map(g=>html`<${Habit} g=${g} w=${w} key=${g.id}/>`)}</section>`}
+  ${ls.length>0&&html`<section class="sec"><div class="row between"><h2>공부 일정</h2><a class="link small" href="#/study/plan">전체 일정</a></div><ul>${ls.map(c=>html`<${Lesson} c=${c} key=${c.id} old=${c.wk<day(w)}/>`)}</ul></section>`}
   <div class="wk7">${WD.map((n,i)=>{const d=day(w+i),l=L.filter(t=>t.date===d).sort((a,b)=>a.done-b.done);return html`<section class=${cls('wd',d===now()&&'now7',over===i&&'over',!l.length&&'nil')} key=${d} onDragOver=${e=>{e.preventDefault();over!==i&&setOver(i)}} onDragLeave=${e=>!e.currentTarget.contains(e.relatedTarget)&&setOver(-1)} onDrop=${e=>{e.preventDefault();setOver(-1);const t=T.find(x=>x.id===e.dataTransfer.getData('text/plain'));t&&setDate(t,d)}}><header><b>${n}</b><span class="num mute">${+d.slice(8)}</span><button class="ib" aria-label=${`${md(d)} 할 일 추가`} onClick=${()=>editTask(null,{date:d})}><${I} n="plus"/></button></header><ul>${l.map(t=>html`<${Row} t=${t} key=${t.id} date=${false}/>`)}</ul></section>`})}</div>
   ${un.length>0&&html`<section class="sec" style="margin-top:26px"><h2>날짜가 없는 할 일 ${un.length}개</h2><ul>${un.map(t=>html`<${Row} t=${t} key=${t.id} move/>`)}</ul></section>`}`}
 
@@ -72,7 +73,7 @@ function Todos(){const D=S.D,[f,setF]=useState({a:'',c:'',g:'',q:''}),w=monday()
   ${dn.length>0&&html`<details class="d34"><summary>끝낸 일 ${dn.length}개</summary><ul>${dn.slice(0,100).map(x=>html`<${Row} t=${x} key=${x.id}/>`)}</ul></details>`}`}
 
 /* 한 주의 결과를 기록에서 계산한다 */
-export function stats(w){const D=S.D,i=d=>d&&num(d.slice(0,10))>=w&&num(d.slice(0,10))<w+7,done=D.tasks.filter(t=>t.done&&i(t.doneAt)),miss=D.tasks.filter(t=>i(t.date)&&!t.done&&t.date<now()),min=D.study.filter(s=>i(s.at)).reduce((a,s)=>a+(+s.min||0),0),hb=D.goals.filter(g=>weekly(g)&&on(g,w)).map(g=>({t:g.title,n:hits(g,w).length,per:quota(g,w)}));return{done,miss,min,hb}}
+export function stats(w){const D=S.D,i=d=>d&&num(d.slice(0,10))>=w&&num(d.slice(0,10))<w+7,done=D.tasks.filter(t=>t.done&&i(t.doneAt)),miss=D.tasks.filter(t=>i(t.date)&&!t.done&&t.date<now()),min=D.study.filter(s=>i(s.at)).reduce((a,s)=>a+(+s.min||0),0),hb=D.goals.filter(g=>weekly(g)&&on(g,w)).map(g=>({t:g.title,n:hits(g,w).length,per:quota(g,w)})),cs=lessons(day(w));if(cs.length)hb.unshift({t:'공부 일정',n:cs.filter(c=>c.done).length,per:cs.length});return{done,miss,min,hb}}
 const wid=w=>'w-'+day(w);
 function Review(){const[o,setO]=useState(()=>new Date(TODAY()*864e5).getUTCDay()===1?-1:0),w=monday()+o*7,x=stats(w),r=S.D.reviews.find(r=>r.id===wid(w))||{},past=[...S.D.reviews].filter(p=>p.id!==wid(w)&&(p.good||p.bad||p.next)).sort((a,b)=>a.id<b.id?1:-1),nm=w=>`${md(day(w)).replace(/ .*/,'')} ~ ${md(day(w+6)).replace(/ .*/,'')}`;
   const set=(k,v)=>change(D=>{let y=D.reviews.find(r=>r.id===wid(w));if(!y)D.reviews.push(y={id:wid(w),good:'',bad:'',next:''});y[k]=v});

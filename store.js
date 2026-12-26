@@ -2,12 +2,12 @@
 export const K='job-tracker-v1';
 export const STAGES=[['검토','#98a2b3'],['서류 준비','#d08a1c'],['제출','#1f4fd8'],['필기','#7a55c7'],['면접','#0e8a8a'],['합격','#23784f'],['종료','#98a2b3']];
 export const ESS=[['시작 전','#cbd2dc'],['초안','#d08a1c'],['수정 중','#1f4fd8'],['완료','#23784f']];
-export const AREAS=['영어','서류','인적성','논문','지원','확인','면접','기타'];
+export const AREAS=['영어','서류','인적성','코딩','논문','지원','확인','면접','기타'];
 export const LOGS=['메모','공부','면접 후기','시험 후기','문의'];
 export const LIBS=['시험','자기소개서','면접','시장','링크','기타'];
 export const RES=['학력','경력','연구·과제','논문','수상','자격','어학','교육','프로젝트','활동','기본 사항'];
 export const HUES=['#2f6bff','#0fa58c','#f2762e','#8a5cf0','#e8467c','#12a0dc','#d39a06','#43a54a','#c84bbd','#5d6b8a'];
-const COLS=['tasks','companies','essays','exps','library','resume','logs','study','postings','goals','reviews'];
+const COLS=['tasks','companies','essays','exps','library','resume','logs','study','postings','goals','reviews','course'];
 
 const mem={};
 export const ls={get(k,s='localStorage'){try{return self[s].getItem(k)}catch{return mem[k]??null}},set(k,v,s='localStorage'){try{v===null?self[s].removeItem(k):self[s].setItem(k,v);return true}catch{mem[k]=v;return false}}};
@@ -74,7 +74,7 @@ export function replace(d){S.D=norm(d);touch();flush()}
 /* GitHub 비공개 저장소 */
 export const tok=()=>ls.get(K+'-tok','sessionStorage')||ls.get(K+'-tok')||'';
 /* GitHub 로그인. 접근 토큰은 8시간짜리이고 갱신 토큰으로 자동으로 새로 받는다. */
-import{AUTH as SRV,REPO}from'./config.js?v=18';
+import{AUTH as SRV,REPO}from'./config.js?v=19';
 export const AUTH=SRV,GHWEB='https://github.com';
 const AK=K+'-auth',where=()=>ls.get(AK,'sessionStorage')?'sessionStorage':'localStorage';
 export const auth=()=>{try{return JSON.parse(ls.get(AK,where()))}catch{return null}};

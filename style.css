@@ -233,3 +233,7 @@ svg .ax{font-size:12px;fill:var(--mute)}svg .ay{font-size:15px;font-weight:700;f
 .kp{display:flex;flex-wrap:wrap;gap:10px 34px;margin:14px 0 8px}.kp div{display:grid}.kp b{font-size:22px;line-height:1.3}.kp span{color:var(--mute);font-size:13px}.rv{display:grid;gap:14px;margin-top:18px;max-width:720px}.rv textarea.in{min-height:64px;resize:none}
 @container view (max-width:900px){.wk7{grid-template-columns:minmax(0,1fr)}.wd{min-height:0;padding:8px 12px 10px}.wd+.wd{border-left:0;border-top:1px solid var(--line)}.wd .task{font-size:14px}.wd.nil{padding-bottom:4px}.wd.nil header{margin-bottom:0}}
 @container view (max-width:480px){.hb{flex-wrap:wrap}.hb>.grow{flex:1 1 calc(100% - 60px)}.hb .dw{order:3;flex:1 1 100%;justify-content:space-between}.dw button{width:38px;height:38px}.hb:has(.ck){flex-wrap:nowrap}.plan .sr{width:38px;height:38px;margin:-9px -8px -6px 0}.goal .btn.bare{height:38px}}
+
+/* 공부 일정 */
+.cw{border-bottom:1px solid var(--line)}.cw summary{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;list-style:none}.cw summary::-webkit-details-marker{display:none}.cw summary>:last-child{margin-left:auto}.cw summary:hover{background:var(--hover)}.cw[open]{padding-bottom:10px}.cw .task:last-child{border-bottom:0}.task button.tt{text-align:left}a.opt{text-decoration:none}
+@media(max-width:860px){.cw summary>:last-child{margin-left:auto}.cw summary::after{margin-left:6px}}
