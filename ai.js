@@ -1,5 +1,5 @@
 /* AI 도우미: KENTECH AI 게이트웨이 또는 Claude API 호출, 도구, 요금 계산. 키와 대화는 이 브라우저에만 둔다. */
-import*as M from'./store.js?v=13';
+import*as M from'./store.js?v=14';
 const{S,ls,uid,now,stamp,num,md,change,log,STAGES,ESS,AREAS,LOGS}=M;
 /* 가격: 100만 토큰당 달러. https://platform.claude.com/docs/en/models/overview (2026-12-26 확인) */
 export const MODELS={'claude-sonnet-5-6':{n:'Sonnet 5.6',d:'빠르고 저렴함',i:2,o:10},'claude-opus-5-6':{n:'Opus 5.6',d:'어려운 첨삭과 전략에',i:4,o:20}};
@@ -76,7 +76,7 @@ function snapshot(){const D=S.D,cut=(s,n)=>(s||'').length>n?s.slice(0,n)+'…':s
     할일:D.tasks.filter(t=>!t.done).map(({id,title,date,area,co,note})=>({id,title,date,area,co,note})),최근완료:D.tasks.filter(t=>t.done).slice(-8).map(t=>t.title),
     회사:D.companies.map(c=>({id:c.id,name:c.name,role:c.role,stage:c.stage,rank:c.rank,open:c.open,close:c.close,est:c.est,cond:c.cond,steps:c.steps.map(s=>s.n+(s.done?' (통과)':'')+(s.date?' '+s.date:'')),exps:c.exps,정보제목:c.info.map(i=>i.title)})),
     문항:D.essays.map(e=>({id:e.id,co:e.co,q:cut(e.q,120),limit:e.limit,basis:e.basis,status:e.status,글자수:[...e.text].length,exps:e.exps})),
-    경험:D.exps.map(({c34,...e})=>({...e,'3C4P':c34?c34.h||'일부 작성':'없음',맞는문항:c34?.use})),이력:D.resume.map(({id,kind,title,org,from,to,exp,check})=>({id,kind,title,org,from,to,exp,check})),자료제목:D.library.map(l=>({id:l.id,title:l.title})),rules:D.rules,criteria:D.criteria,공부:hook.brief(),공고:D.postings.filter(p=>p.st!=='hidden').slice(0,20).map(p=>`${p.company} ${p.role} 마감 ${p.close||'미확인'}`),
+    경험:D.exps.map(({c34,rate:r,...e})=>({...e,쓰임:r?.t,가치:r&&+((r.j+r.p+r.u)/3).toFixed(1)||undefined,방향성:r&&(r.w+r.i)/2||undefined,'3C4P':c34?c34.h||'일부 작성':'없음',맞는문항:c34?.use})),이력:D.resume.map(({id,kind,title,org,from,to,exp,check})=>({id,kind,title,org,from,to,exp,check})),자료제목:D.library.map(l=>({id:l.id,title:l.title})),rules:D.rules,criteria:D.criteria,공부:hook.brief(),공고:D.postings.filter(p=>p.st!=='hidden').slice(0,20).map(p=>`${p.company} ${p.role} 마감 ${p.close||'미확인'}`),
     최근기록:D.logs.slice(0,15).map(l=>`${l.at} ${l.type} ${co(l.co)?.name||''} ${cut(l.text,160)}`)})}
 export function where(){const[p='home',a,b]=location.hash.replace(/^#\/?/,'').split('/');return{p,a,b}}
 function screen(){const{p,a}=where(),n=new Date();let t='';if(p==='apply'&&co(a))t=`회사 ${co(a).name} (id ${a})`;else if(p==='essays'){const e=es(a)||S.D.essays[0];if(e)t=`자기소개서 문항 id ${e.id}: ${e.q}\n현재 본문(${[...e.text].length}자):\n${e.text||'(비어 있음)'}`}else if(p==='exp'){const x=S.D.exps.find(x=>x.id===a);if(x)t=`경험 ${x.name} (id ${x.id})`}
