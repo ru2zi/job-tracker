@@ -248,3 +248,5 @@ svg .ax{font-size:12px;fill:var(--mute)}svg .ay{font-size:15px;font-weight:700;f
 .keyj{margin-top:10px;padding:2px 14px;border-radius:8px;background:var(--pen-soft)}.keyj .f34{border:0}.keyj textarea{font-weight:600}
 .lo summary{cursor:pointer;list-style:none}.lo summary::-webkit-details-marker{display:none}.lo summary h3::after{content:' 보기';font-weight:400;color:var(--pen)}.lo[open] summary h3::after{content:' 접기'}
 .scn{border-bottom:1px solid var(--line)}.scn summary{display:grid;gap:1px;padding:10px 0;cursor:pointer}.scn summary b{font-weight:600}.scn .f34{padding:8px 0}.scn .btn{margin:6px 0 10px -12px}
+.plink{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:18px;display:grid;gap:10px;background:var(--pen-soft)}.plink label{display:grid;gap:2px}.plink .in{flex:1;min-width:0}.plink .btn{flex:none}
+.pics{display:flex;flex-wrap:wrap;gap:6px}.pics img{height:64px;max-width:120px;object-fit:cover;object-position:top;border-radius:5px;border:1px solid var(--line)}.cmpz .pics{padding-bottom:8px}.cmpz .pics .opt{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px}.cmpz .pics img{height:36px}
