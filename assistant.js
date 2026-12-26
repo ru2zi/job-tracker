@@ -1,9 +1,9 @@
 /* AI 도우미 화면 */
 import{html,useState,useEffect,useRef}from'./preact-htm.js';
-import P from'./icons.js?v=23';
-import*as M from'./store.js?v=23';
-import*as X from'./ai.js?v=23';
-import{tiles}from'./intake.js?v=23';
+import P from'./icons.js?v=24';
+import*as M from'./store.js?v=24';
+import*as X from'./ai.js?v=24';
+import{tiles}from'./intake.js?v=24';
 const{A}=X,I=({n})=>html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html:P[n]}}/>`,len=s=>[...(s||'')].length;
 export const toggle=v=>{A.open=v??!A.open;if(A.open)X.wake();M.bump()};
 /* 다른 화면의 버튼은 새 대화로 시작한다. 키가 없으면 질문을 기억해 두었다가 연결한 뒤 이어서 보낸다. */

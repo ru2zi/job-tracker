@@ -1,5 +1,5 @@
 /* 화면 구역의 너비 조절과, 내용에 맞춰 늘어나는 입력 칸 */
-import{html,useEffect,useLayoutEffect,useRef}from'./preact-htm.js';import{ls}from'./store.js?v=23';
+import{html,useEffect,useLayoutEffect,useRef}from'./preact-htm.js';import{ls}from'./store.js?v=24';
 const K='jt-w',R=document.documentElement;
 /* 이름: [이름표, 기본, 최소, 최대, 오른쪽에 붙은 구역인지] */
 const W={side:['메뉴',216,64,340],list:['목록',260,170,480],ref:['참고 칸',300,220,560,true],ai:['AI 도우미',400,320,760,true]};
