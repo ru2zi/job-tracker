@@ -1,162 +1,18 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>취업 준비 관리</title>
-<meta name="claude:search" content="취업 준비를 한곳에서 관리하는 도구. 할 일과 마감, 지원 회사와 전형 단계, 자기소개서 문항과 글자 수, 경험 카드를 함께 다룬다. 흰 바탕에 노란 강조색을 쓴 한국어 화면. 구직 트래커, 지원 현황판, job application tracker.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#56606b,#a3adb8);--line:light-dark(#d9dee3,#2c343c);--soft:light-dark(#f3f5f6,#1a2027);--hot:#ffd84a;--on:#101418;--bad:light-dark(#b3261e,#ff9a90)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
-.w{max-width:1120px;margin:auto;padding:0 max(16px,3vw)}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:28px 0 20px;font-weight:800;letter-spacing:-.02em}h2{font-size:21px;margin:36px 0 10px;font-weight:700}h3{font-size:16px;margin:0}p{margin:6px 0;max-width:68ch}
-.m{color:var(--mute);font-size:14px}.bad{color:var(--bad);font-weight:600}
-button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;max-width:100%}
-button{cursor:pointer;font-weight:600}button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}button.t{border:0;background:none;color:var(--mute);padding:9px 8px}
-textarea{width:100%;min-height:92px;line-height:1.7;resize:vertical}label{display:block;font-size:14px;color:var(--mute)}label>*{display:block;width:100%;margin-top:4px;color:var(--ink);font-size:16px}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}a{color:inherit}
-input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ink);flex:none;margin:0}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
-<style>
-header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-header .w{display:flex;gap:4px;align-items:center;overflow-x:auto}
-nav{display:flex;gap:2px;flex:none}nav a{flex:none;padding:14px 11px;text-decoration:none;white-space:nowrap;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--hot)}
-#st{flex:none;margin-left:auto;white-space:nowrap;padding-left:12px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.key{background:var(--hot);color:var(--on);padding:22px max(16px,3vw);display:grid;grid-template-columns:auto 1fr;gap:4px 24px;align-items:center}
-.key b{font-size:clamp(48px,9vw,84px);line-height:1;font-weight:800;letter-spacing:-.04em}.key strong{font-size:21px;display:block}
-.li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.li .x{flex:1}.li.d .x>span:first-child{text-decoration:line-through;color:var(--mute)}.li time{white-space:nowrap;font-variant-numeric:tabular-nums}
-.li input[type=checkbox]{margin-top:2px}.tag{font-size:13px;background:var(--soft);border-radius:5px;padding:1px 7px;color:var(--mute);white-space:nowrap}
-details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}summary::-webkit-details-marker{display:none}
-.in{padding:4px 0 22px;display:grid;gap:12px}.hr{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.bar{display:flex;gap:3px;margin-top:6px}.bar i{height:6px;flex:1;background:var(--line);border-radius:3px}.bar i.on{background:var(--ink)}
-.tl{display:grid;gap:7px;margin:14px 0}.tl>div{display:grid;grid-template-columns:minmax(92px,170px) 1fr;gap:12px;align-items:center;font-size:14px}.tk{position:relative;height:18px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}.tk i{position:absolute;top:2px;height:14px;background:var(--ink);border-radius:4px;min-width:6px}.tk i.e{background:var(--mute)}.tk u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--hot)}.tk span{position:absolute;font-size:13px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
-.ed{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}@media(min-width:900px){.ed{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
-#body{min-height:340px}.cnt{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}.cnt i{display:block;height:100%;background:var(--ink)}.cnt.ov i{background:var(--bad)}
-.box{background:var(--soft);border-radius:10px;padding:14px 16px;margin-bottom:10px}.chip{padding:6px 12px;min-height:40px;border-radius:20px;font-size:14px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 16px;display:none;gap:10px;align-items:center;z-index:9;max-width:calc(100% - 32px)}#toast button{background:none;border:0;color:var(--hot)}
-main{padding-bottom:80px}
-</style>
-<header><div class="w"><nav id="nav"><a href="#today">오늘</a><a href="#schedule">일정</a><a href="#companies">회사</a><a href="#essays">자기소개서</a><a href="#experience">경험</a><a href="#backup">백업</a></nav><span id="st" class="m" role="status"></span></div></header>
-<main id="main"></main>
-<div id="toast" role="status"></div>
-<script type="application/json" id="seed">/*SEED*/null</script>
-<script>
-{
-const K='job-tracker-v1',$=s=>document.querySelector(s),main=$('#main');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{v===null?s.removeItem(k):s.setItem(k,v);return true}catch{return false}};
-let LS,SS;try{LS=localStorage;SS=sessionStorage}catch{}
-const inClaude=!!self.claude||/claude/.test(location.hostname);
-const STAGES=['검토','서류 준비','제출','필기','면접','합격','종료'],ESS=['시작 전','초안','수정 중','완료'],AREAS=['영어','서류','인적성','논문','지원','확인','면접','기타'];
-const blank=()=>({v:1,phases:[],tasks:[],companies:[],essays:[],exps:[],rules:[]});
-const norm=d=>{if(!d||typeof d!=='object'||!Array.isArray(d.tasks)||!Array.isArray(d.companies))throw Error('취업 준비 관리 데이터 파일이 아닙니다.');const o=Object.assign(blank(),d);for(const k of['phases','tasks','companies','essays','exps','rules'])if(!Array.isArray(o[k]))o[k]=[];o.companies.forEach(c=>{c.steps??=[];c.exps??=[]});o.essays.forEach(e=>{e.exps??=[];e.vers??=[];e.text??=''});return o};
-const seed=JSON.parse($('#seed').textContent.replace('/*SEED*/',''));
-let D,cur=null,flt='',undo=null,meta=JSON.parse(get(LS,K+'-sync')||'{}');
-try{D=norm(JSON.parse(get(LS,K)))}catch{D=seed?norm(seed):null}
-const ok=m=>{$('#st').textContent=m};
-function save(){const a=put(LS,K,JSON.stringify(D));meta.dirty=true;put(LS,K+'-sync',JSON.stringify(meta));ok(a?'저장됨':'이 브라우저에 저장할 수 없음')}
-function toast(m,fn){const t=$('#toast');t.innerHTML='<span></span>'+(fn?'<button id="undo">되돌리기</button>':'');t.firstChild.textContent=m;t.style.display='flex';undo=fn||null;clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',7000)}
-/* 날짜는 항상 이 기기의 현지 날짜 */
-const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,now=()=>iso(new Date());
-const num=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/864e5},gap=s=>num(s)-num(now());
-const dd=s=>{if(!s)return'';const n=gap(s);return n===0?'D-day':n>0?'D-'+n:n*-1+'일 지남'},md=s=>s?`${+s.slice(5,7)}/${+s.slice(8)}(${'일월화수목금토'[new Date(num(s)*864e5).getUTCDay()]})`:'날짜 없음';
-const co=id=>D.companies.find(c=>c.id===id),byDate=(a,b)=>(a.date||'9')<(b.date||'9')?-1:1;
-const opt=(a,v)=>a.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`}).join('');
-const f=(l,path,v,t='text',x='')=>`<label>${l}${t==='area'?`<textarea id="${path}" data-p="${path}" ${x}>${esc(v)}</textarea>`:`<input id="${path}" data-p="${path}" type="${t}" value="${esc(v)}" ${x}>`}</label>`;
-const task=t=>`<div class="li${t.done?' d':''}"><input type="checkbox" id="k-${t.id}" data-done="${t.id}"${t.done?' checked':''} aria-label="${esc(t.title)} 완료"><div class="x"><span>${esc(t.title)}</span> <span class="tag">${esc(t.area)}</span>${t.note?`<div class="m">${esc(t.note)}</div>`:''}</div><time class="${!t.done&&t.date&&gap(t.date)<0?'bad':'m'}">${md(t.date)}${t.done?'':' · '+dd(t.date)}</time></div>`;
-
-function today(){const op=D.tasks.filter(t=>!t.done).sort(byDate),late=op.filter(t=>t.date&&gap(t.date)<0),wk=op.filter(t=>t.date&&gap(t.date)>=0&&gap(t.date)<=14);
- const ev=[...op.filter(t=>t.exam),...D.companies.filter(c=>c.close&&['검토','서류 준비'].includes(c.stage)).map(c=>({title:c.name+' 접수 마감',date:c.close,est:c.est}))].filter(e=>e.date&&gap(e.date)>=0).sort(byDate),k=ev[0],n=now();
- const ph=D.phases.find(p=>p.from<=n&&n<=p.to)||D.phases.find(p=>p.from>n),emp=D.exps.filter(e=>e.gap),es=D.essays.filter(e=>e.status!=='완료').length;
- return`${k?`<div class="key" style="padding-inline:max(16px,3vw,calc((100% - 1120px)/2 + 3vw))"><b>${dd(k.date)}</b><div><strong>${esc(k.title)}</strong>${md(k.date)}${k.est?' · 2026년 날짜로 추정':''}</div></div>`:''}<div class="w"><h1>오늘 할 일</h1>
- ${late.length?`<h2 class="bad">날짜가 지난 일 ${late.length}개</h2>${late.map(task).join('')}`:''}
- <h2>2주 안에 끝낼 일</h2>${wk.map(task).join('')||'<p class="m">2주 안에 잡힌 일이 없습니다.</p>'}
- ${ph?`<h2>${ph.from>n?'다음':'지금'} 시기: ${esc(ph.name)}</h2><p>${md(ph.from)}부터 ${md(ph.to)}까지. ${esc(ph.goal)}</p><div class="g2 hr">${Object.entries(ph.hours||{}).map(([a,h])=>`<div class="box"><span class="m">${esc(a)}</span><br><strong>주 ${esc(h)}시간</strong></div>`).join('')}</div>`:''}
- <h2>다가오는 시험과 마감</h2>${ev.slice(0,6).map(e=>`<div class="li"><div class="x">${esc(e.title)}${e.est?' <span class="tag">추정</span>':''}</div><time class="m">${md(e.date)} · ${dd(e.date)}</time></div>`).join('')||'<p class="m">등록된 시험과 마감이 없습니다.</p>'}
- <h2>채워야 할 것</h2><p><a href="#essays">완료하지 않은 자기소개서 문항 ${es}개</a></p>${emp.map(e=>`<p><a href="#experience">${esc(e.name)}</a>: ${esc(e.gap)}</p>`).join('')}</div>`}
-
-function schedule(){const c=D.companies.filter(x=>x.open&&x.close&&x.stage!=='종료').sort((a,b)=>a.open<b.open?-1:1),ex=D.tasks.filter(t=>t.exam&&t.date),all=[...c.flatMap(x=>[x.open,x.close]),...ex.map(t=>t.date),...D.phases.flatMap(p=>[p.from,p.to])].sort();let tl='';if(all.length&&now()<all[0]&&num(all[0])-num(now())<60)all.unshift(now());
- if(all.length){const lo=num(all[0]),hi=num(all.at(-1)),sp=Math.max(hi-lo,1),P=s=>(num(s)-lo)/sp*100,t=P(now()),nl=t>=0&&t<=100?`<u style="left:${t}%"></u>`:'';const ms=[];for(let y=+all[0].slice(0,4),m=+all[0].slice(5,7)+1;;m++){if(m>12){m=1;y++}const s=`${y}-${pad(m)}-01`;if(num(s)>hi)break;ms.push(s)}const st=Math.ceil(ms.length/5);
- const r=(n,a,b,k='')=>`<div><span>${esc(n)}</span><div class="tk">${nl}<i class="${k}" style="left:${P(a)}%;width:${Math.max(P(b)-P(a),.6)}%" title="${md(a)}~${md(b)}"></i></div></div>`;
- tl=`<div class="tl"><div><span></span><div class="tk" style="background:none">${ms.filter((_,i)=>i%st===0).map(s=>`<span style="left:${P(s)}%">${+s.slice(5,7)}월</span>`).join('')}</div></div>${D.phases.map(p=>r(p.name,p.from,p.to,'e')).join('')}${ex.map(t=>r(t.title,t.date,t.date)).join('')}${c.map(x=>r(x.name+' 접수',x.open,x.close)).join('')}</div><p class="m">회색은 준비 시기, 진한 막대는 시험과 접수 기간입니다. 노란 선이 오늘입니다.</p>`}
- const l=D.tasks.filter(t=>!flt||t.area===flt).sort(byDate),g={};l.forEach(t=>(g[t.date?`${+t.date.slice(0,4)}년 ${+t.date.slice(5,7)}월`:'날짜 없음']??=[]).push(t));
- return`<div class="w"><h1>일정</h1>${tl}<h2>할 일 추가</h2><form id="add" class="g2"><label>할 일<input id="nt" required></label><label>날짜<input id="nd" type="date"></label><label>분야<select id="na">${opt(AREAS,'서류')}</select></label><label>&nbsp;<button class="p">추가</button></label></form>
- <div class="row" style="margin-top:24px"><label>분야별로 보기<select id="flt">${opt([['','전체'],...AREAS],flt)}</select></label>${inClaude?'':'<button data-a="ics">캘린더 파일(.ics) 저장</button>'}</div>
- ${Object.entries(g).map(([m,a])=>`<h2>${m} <span class="m">${a.filter(t=>t.done).length}/${a.length} 완료</span></h2>${a.map(t=>`<details><summary><div>${esc(t.title)} <span class="tag">${esc(t.area)}</span>${t.done?' <span class="tag">완료</span>':''}</div><time class="${!t.done&&t.date&&gap(t.date)<0?'bad':'m'}">${md(t.date)}</time></summary><div class="in">${f('할 일',`tasks.${t.id}.title`,t.title)}<div class="g2">${f('날짜',`tasks.${t.id}.date`,t.date,'date')}<label>분야<select id="tasks.${t.id}.area" data-p="tasks.${t.id}.area">${opt(AREAS,t.area)}</select></label></div>${f('메모',`tasks.${t.id}.note`,t.note)}<div class="row"><button data-a="tog" data-id="${t.id}">${t.done?'미완료로 바꾸기':'완료'}</button><button class="t" data-a="del" data-k="tasks" data-id="${t.id}">삭제</button></div></div></details>`).join('')}`).join('')}</div>`}
-
-function companies(){const l=[...D.companies].sort((a,b)=>(a.stage==='종료')-(b.stage==='종료')||(a.rank||99)-(b.rank||99));
- return`<div class="w"><h1>지원 회사</h1><div class="row"><button class="p" data-a="newco">회사 추가</button><span class="m">${STAGES.map(s=>[s,l.filter(c=>c.stage===s).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ')}</span></div>${l.map(c=>{const n=c.steps.filter(s=>s.done).length,p=`companies.${c.id}.`;return`<details data-id="${c.id}"><summary><div><h3>${esc(c.name)} <span class="tag">${esc(c.stage)}</span></h3><span class="m">${esc(c.role)}</span><div class="bar" title="전형 ${n}/${c.steps.length}">${c.steps.map(s=>`<i class="${s.done?'on':''}"></i>`).join('')}</div></div><div class="m" style="text-align:right">${c.close?`마감 ${md(c.close)}${c.est?'<br>추정':''}`:'상시·미정'}</div></summary><div class="in">
- <div class="g2">${f('회사',p+'name',c.name)}${f('직무',p+'role',c.role)}<label>진행 상태<select id="${p}stage" data-p="${p}stage" data-r="1">${opt(STAGES,c.stage)}</select></label>${f('우선순위',p+'rank',c.rank,'number','min="1"')}${f('접수 시작',p+'open',c.open,'date')}${f('접수 마감',p+'close',c.close,'date')}</div>
- <label class="row" style="display:flex"><input type="checkbox" id="${p}est" data-p="${p}est"${c.est?' checked':''} style="margin:0;width:22px"><span style="width:auto;margin:0">날짜가 추정입니다. 공고를 확인하면 체크를 푸세요.</span></label>
- ${f('지원 조건',p+'cond',c.cond,'area')}<div><strong>전형 단계</strong>${c.steps.map((s,i)=>`<div class="li"><input type="checkbox" id="${p}steps.${i}" data-step="${c.id}.${i}"${s.done?' checked':''} aria-label="${esc(s.n)} 통과"><div class="x">${esc(s.n)}</div><button class="t" data-a="delstep" data-id="${c.id}" data-i="${i}">삭제</button></div>`).join('')}<form class="row" data-f="step" data-id="${c.id}" style="margin-top:8px"><input id="ns-${c.id}" aria-label="새 전형 단계" placeholder="예: 1차 면접"><button>단계 추가</button></form></div>
- <div><strong>사용할 경험</strong><div class="row" style="margin-top:8px">${D.exps.map(e=>`<button class="chip" aria-pressed="${c.exps.includes(e.id)}" data-a="exp" data-k="companies" data-id="${c.id}" data-e="${e.id}">${esc(e.name)}</button>`).join('')||'<span class="m">경험을 먼저 등록하세요.</span>'}</div></div>
- ${f('공고 주소',p+'url',c.url,'url')}${/^https?:\/\//.test(c.url||'')?`<a href="${esc(c.url)}" target="_blank" rel="noopener">공고 열기</a>`:''}${f('메모',p+'memo',c.memo,'area')}
- <div class="row"><button data-a="newes" data-id="${c.id}">자기소개서 문항 추가</button><button class="t" data-a="del" data-k="companies" data-id="${c.id}">회사 삭제</button></div></div></details>`}).join('')||'<p class="m">아직 등록한 회사가 없습니다.</p>'}</div>`}
-
-const warn=t=>D.rules.filter(r=>r.find.some(x=>t.toLowerCase().includes(x.toLowerCase())));
-function meter(e){const n=[...e.text].length,z=[...e.text.replace(/\s/g,'')].length,L=+e.limit||0;return`<div class="cnt${L&&n>L?' ov':''}"><i style="width:${L?Math.min(n/L*100,100):0}%"></i></div><div class="${L&&n>L?'bad':'m'}">공백 포함 ${n}자${L?` / ${L}자${n>L?` (${n-L}자 초과)`:''}`:' · 제한 글자 수 확인 필요'} · 공백 제외 ${z}자</div>${warn(e.text).map(r=>`<p class="bad">${esc(r.why)} 대신: ${esc(r.use)}</p>`).join('')}`}
-function essays(){const g=[['','공통'],...D.companies.map(c=>[c.id,c.name])],e=D.essays.find(x=>x.id===cur)||D.essays[0];cur=e?.id;
- const list=g.map(([id,n])=>{const a=D.essays.filter(x=>(x.co||'')===id);return a.length?`<optgroup label="${esc(n)}">${opt(a.map(x=>[x.id,`${x.q.slice(0,34)} (${x.status})`]),cur)}</optgroup>`:''}).join('');
- if(!e)return`<div class="w"><h1>자기소개서</h1><p class="m">등록한 문항이 없습니다.</p><button class="p" data-a="newes" data-id="">문항 추가</button></div>`;
- const p=`essays.${e.id}.`,xs=e.exps.map(i=>D.exps.find(x=>x.id===i)).filter(Boolean);
- return`<div class="w"><h1>자기소개서</h1><div class="row"><label style="flex:1 1 280px">문항 선택<select id="pick">${list}</select></label><label>&nbsp;<button class="p" data-a="newes" data-id="${esc(e.co||'')}">문항 추가</button></label></div>
- <div class="ed" style="margin-top:18px"><section>${f('문항',p+'q',e.q,'area','style="min-height:64px"')}<div class="g2" style="margin:12px 0"><label>회사<select id="${p}co" data-p="${p}co" data-r="1">${opt(g,e.co||'')}</select></label>${f('제한 글자 수',p+'limit',e.limit||'','number','min="0"')}<label>상태<select id="${p}status" data-p="${p}status" data-r="1">${opt(ESS,e.status)}</select></label></div>
- <label>본문<textarea id="body" data-p="${p}text">${esc(e.text)}</textarea></label><div id="meter">${meter(e)}</div><div class="row" style="margin-top:12px"><button data-a="copy">본문 복사</button><button data-a="ver">지금 내용을 버전으로 저장</button><button class="t" data-a="del" data-k="essays" data-id="${e.id}">문항 삭제</button></div>
- ${e.vers.length?`<h2>저장한 버전</h2>${[...e.vers].reverse().map((v,i)=>`<details><summary><span>${esc(v.t)}</span><span class="m">${[...v.text].length}자</span></summary><div class="in"><div style="white-space:pre-wrap">${esc(v.text)}</div><button data-a="back" data-i="${e.vers.length-1-i}">이 버전으로 되돌리기</button></div></details>`).join('')}`:''}</section>
- <aside><strong>이 문항에 쓸 경험</strong><div class="row" style="margin:8px 0 14px">${D.exps.map(x=>`<button class="chip" aria-pressed="${e.exps.includes(x.id)}" data-a="exp" data-k="essays" data-id="${e.id}" data-e="${x.id}">${esc(x.name)}</button>`).join('')}</div>${xs.map(x=>`<div class="box"><strong>${esc(x.name)}</strong><p><b>문제</b> ${esc(x.problem)}</p><p><b>한 일</b> ${esc(x.did)}</p><p><b>결과</b> ${esc(x.result)}</p>${x.gap?`<p class="bad">빈칸: ${esc(x.gap)}</p>`:''}</div>`).join('')||'<p class="m">경험을 고르면 내용이 여기에 나타납니다. 보면서 쓰세요.</p>'}</aside></div></div>`}
-
-function experience(){return`<div class="w"><h1>경험</h1><button class="p" data-a="newexp">경험 추가</button>${D.exps.map(e=>{const p=`exps.${e.id}.`;return`<details data-id="${e.id}"><summary><div><h3>${esc(e.name)}</h3><span class="m">${esc(e.when)}${e.role?' · '+esc(e.role):''}</span></div>${e.gap?'<span class="tag">빈칸 있음</span>':''}</summary><div class="in"><div class="g2">${f('이름',p+'name',e.name)}${f('기간',p+'when',e.when)}${f('역할',p+'role',e.role)}</div>${f('문제',p+'problem',e.problem,'area')}${f('한 일과 판단',p+'did',e.did,'area')}${f('결과',p+'result',e.result,'area')}${f('아직 채울 것 (다 채우면 비우세요)',p+'gap',e.gap)}<div><button class="t" data-a="del" data-k="exps" data-id="${e.id}">경험 삭제</button></div></div></details>`}).join('')}
- ${D.rules.length?`<h2>쓰지 말아야 할 표현</h2><p class="m">자기소개서 본문에 들어가면 바로 알려 줍니다.</p>${D.rules.map(r=>`<div class="box"><strong>${esc(r.find.join(', '))}</strong><p>${esc(r.why)}</p><p>대신: ${esc(r.use)}</p></div>`).join('')}`:''}</div>`}
-
-function backup(){const s=meta;return`<div class="w"><h1>백업</h1><p>내용은 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 사라지므로 주 1회는 백업하세요.</p>
- <h2>파일로 백업</h2><div class="row">${inClaude?'':'<button class="p" data-a="dl">데이터 파일 저장</button>'}<button data-a="cpall">전체 데이터 복사</button><label>데이터 파일 불러오기<input id="file" type="file" accept=".json,application/json"></label></div>
- ${inClaude?'<p class="m">비공개 저장소 동기화와 캘린더 파일 저장은 GitHub 웹사이트에서 쓸 수 있습니다.</p>':`<h2>비공개 저장소와 동기화</h2><p>자료를 본인의 비공개 GitHub 저장소에 보관합니다. 수정 기록이 남고 다른 기기에서도 이어서 쓸 수 있습니다. 저장소가 공개 상태이면 올리지 않습니다.</p><form id="gh" class="g2"><label>저장소<input id="repo" required pattern="[\\w.\\-]+/[\\w.\\-]+" placeholder="아이디/저장소" value="${esc(s.repo||'')}" autocapitalize="off"></label><label>접근 토큰<input id="tok" type="password" autocomplete="off" placeholder="${tok()?'입력됨':'Contents 읽기·쓰기 권한'}"></label><label>&nbsp;<button class="p">동기화</button></label></form><label class="row" style="display:flex;margin-top:10px"><input id="keep" type="checkbox" style="width:22px;margin:0"${get(LS,K+'-tok')?' checked':''}><span style="width:auto;margin:0">이 기기에 토큰 저장. 공용 기기에서는 켜지 마세요.</span></label><p id="sy" class="m">${s.at?'마지막 동기화: '+esc(s.at):'아직 동기화하지 않았습니다.'}</p><div id="cf"></div>`}</div>`}
-const tok=()=>get(SS,K+'-tok')||get(LS,K+'-tok')||'';
-
-const V={today,schedule,companies,essays,experience,backup};
-function render(keep){const open=keep?[...main.querySelectorAll('details[open][data-id]')].map(d=>d.dataset.id):[],h=location.hash.slice(1),v=V[h]?h:'today',y=scrollY;
- document.querySelectorAll('#nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(!D){main.innerHTML='<div class="w"><h1>취업 준비 관리</h1><p>가지고 있는 데이터 파일을 불러오거나 빈 상태로 시작하세요. 입력한 내용은 이 브라우저에만 저장됩니다.</p><div class="row"><label>데이터 파일 불러오기<input id="file" type="file" accept=".json,application/json"></label><label>&nbsp;<button class="p" data-a="start">빈 상태로 시작</button></label></div></div>';return}
- main.innerHTML=V[v]();open.forEach(i=>main.querySelector(`details[data-id="${CSS.escape(i)}"]`)?.setAttribute('open',''));scrollTo(0,keep?y:0)}
-const find=p=>{const[k,id,fl]=p.split('.');return[D[k].find(x=>x.id===id),fl]};
-function rm(k,id){const i=D[k].findIndex(x=>x.id===id),o=JSON.stringify(D);D[k].splice(i,1);if(k==='companies')D.essays.forEach(e=>{if(e.co===id)e.co=''});if(k==='exps')[...D.companies,...D.essays].forEach(x=>x.exps=x.exps.filter(e=>e!==id));save();render(1);toast('삭제했습니다.',()=>{D=JSON.parse(o);save();render(1)})}
-const dl=(n,t,s)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
-function ics(){const q=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),by=x=>new TextEncoder().encode(x).length,fold=s=>by(s)<=75?s:[...s].reduce((a,c)=>{if(by(a.at(-1)+c)>75)a.push(' ');a[a.length-1]+=c;return a},['']).join('\r\n'),d8=n=>new Date(n*864e5).toISOString().slice(0,10).replace(/-/g,''),st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
- const ev=[...D.tasks.filter(t=>t.date&&!t.done).map(t=>[t.id,t.title,t.date]),...D.companies.filter(c=>c.close&&c.stage!=='종료').map(c=>[c.id,c.name+' 접수 마감'+(c.est?' (추정)':''),c.close])];
- return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//job-tracker//KO','CALSCALE:GREGORIAN',...ev.flatMap(([i,t,d])=>['BEGIN:VEVENT',`UID:${i}@job-tracker`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${d8(num(d))}`,`DTEND;VALUE=DATE:${d8(num(d)+1)}`,'SUMMARY:'+q(t),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(t),'TRIGGER:-P1D','END:VALARM','END:VEVENT']),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
-const copy=async s=>{try{await navigator.clipboard.writeText(s);toast('복사했습니다.')}catch{toast('복사하지 못했습니다. 본문을 직접 선택해 복사하세요.')}};
-
-/* 비공개 저장소 동기화 */
-const b64=s=>{let r='';for(const b of new TextEncoder().encode(s))r+=String.fromCharCode(b);return btoa(r)},u64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-async function gh(path,o={}){const r=await fetch('https://api.github.com/repos/'+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}});if(r.status===404&&o.miss)return null;if(!r.ok)throw Error({401:'토큰이 맞지 않거나 만료됐습니다.',403:'토큰 권한이 부족합니다.',404:'저장소를 찾을 수 없습니다. 이름과 토큰 권한을 확인하세요.',409:'다른 기기에서 먼저 바꿨습니다. 다시 동기화하세요.'}[r.status]||'GitHub 오류 '+r.status);return r.json()}
-async function sync(force){const say=m=>{const e=$('#sy');if(e)e.textContent=m},R=meta.repo;say('동기화하는 중입니다.');
- const info=await gh(R);if(!info.private)throw Error('이 저장소는 공개 상태입니다. 비공개로 바꾸기 전에는 올리지 않습니다.');
- const r=await gh(R+'/contents/data.json',{miss:1}),done=(sha,m)=>{meta={repo:R,sha,dirty:false,at:new Date().toLocaleString('ko-KR')};put(LS,K+'-sync',JSON.stringify(meta));say(m+' '+meta.at)};
- const pull=()=>{D=norm(JSON.parse(u64(r.content)));put(LS,K,JSON.stringify(D));done(r.sha,'저장소 내용을 불러왔습니다.')},push=async()=>{const t=JSON.stringify(D),x=await gh(R+'/contents/data.json',{method:'PUT',body:JSON.stringify({message:'Update '+now(),content:b64(JSON.stringify(D,null,1)),...(r?{sha:r.sha}:{})})});done(x.content.sha,'저장소에 올렸습니다.');if(JSON.stringify(D)!==t)save()};
- if(!r||force==='push')return push();if(force==='pull')return pull();
- if(r.sha===meta.sha)return meta.dirty?push():done(r.sha,'이미 최신입니다.');
- if(meta.sha&&!meta.dirty)return pull();
- say('');$('#cf').innerHTML='<div class="box"><strong>이 기기와 저장소의 내용이 다릅니다.</strong><p>어느 쪽을 남길까요? 다른 쪽의 내용은 덮어씁니다.</p><div class="row"><button data-a="keepme">이 기기 내용을 올리기</button><button data-a="keepgh">저장소 내용을 불러오기</button></div></div>'}
-const runSync=x=>{const c=$('#cf');if(c)c.innerHTML='';sync(x).catch(e=>{const s=$('#sy');if(s){s.textContent=e.message==='Failed to fetch'?'GitHub에 연결할 수 없습니다.':e.message;s.className='bad'}})};
-
-main.addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const[o,k]=find(p);if(!o)return;o[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'?(e.target.value===''?'':+e.target.value):e.target.value;save();if(p.startsWith('essays.')&&(k==='text'||k==='limit'))$('#meter').innerHTML=meter(o)});
-main.addEventListener('change',async e=>{const t=e.target,d=t.dataset;if(d.done){const x=D.tasks.find(y=>y.id===d.done);x.done=t.checked;save();render(1);if(x.done)toast('완료했습니다.',()=>{x.done=false;save();render(1)})}else if(d.step){const[c,i]=d.step.split('.');co(c).steps[i].done=t.checked;save();render(1)}else if(d.r)render(1);else if(t.id==='flt'){flt=t.value;render(1)}else if(t.id==='pick'){cur=t.value;render()}
- else if(t.id==='file'&&t.files[0]){try{const n=norm(JSON.parse(await t.files[0].text())),o=D;D=n;save();render();toast('데이터를 불러왔습니다.',o?()=>{D=o;save();render()}:null)}catch(x){toast(x instanceof SyntaxError?'JSON 파일을 읽을 수 없습니다.':x.message)}}});
-main.addEventListener('submit',e=>{e.preventDefault();const t=e.target;if(t.id==='add'){D.tasks.push({id:uid(),title:$('#nt').value.trim(),date:$('#nd').value,area:$('#na').value,note:'',done:false});save();render(1);toast('추가했습니다.')}else if(t.dataset.f==='step'){const i=t.querySelector('input'),v=i.value.trim();if(v){co(t.dataset.id).steps.push({n:v,done:false});save();render(1)}}
- else if(t.id==='gh'){const v=$('#tok').value.trim(),r=$('#repo').value.trim();if(r!==meta.repo)meta={repo:r,dirty:true};const k=v||tok();if($('#keep').checked){put(LS,K+'-tok',k)}else{put(LS,K+'-tok',null);put(SS,K+'-tok',k)}$('#tok').value='';put(LS,K+'-sync',JSON.stringify(meta));$('#sy').className='m';k?runSync():$('#sy').textContent='토큰을 입력하세요.'}});
-main.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k,i}=b.dataset,es=D?.essays.find(x=>x.id===cur);
- ({start(){D=blank();save();render()},tog(){const t=D.tasks.find(x=>x.id===id);t.done=!t.done;save();render(1)},del(){rm(k,id)},delstep(){const c=co(id),s=c.steps.splice(+i,1)[0];save();render(1);toast('단계를 삭제했습니다.',()=>{c.steps.splice(+i,0,s);save();render(1)})},
- newco(){const n={id:uid(),name:'새 회사',role:'',stage:'검토',rank:'',open:'',close:'',est:false,cond:'',steps:[{n:'서류',done:false}],exps:[],url:'',memo:''};D.companies.push(n);save();render(1);const x=main.querySelector(`details[data-id="${n.id}"]`);x.open=true;x.scrollIntoView();x.querySelector('input').select()},
- newexp(){const n={id:uid(),name:'새 경험',when:'',role:'',problem:'',did:'',result:'',gap:''};D.exps.push(n);save();render(1);const x=main.querySelector(`details[data-id="${n.id}"]`);x.open=true;x.scrollIntoView();x.querySelector('input').select()},
- newes(){const n={id:uid(),co:id||'',q:'새 문항',limit:'',text:'',status:'시작 전',exps:[...(co(id)?.exps||[])],vers:[]};D.essays.push(n);cur=n.id;save();location.hash==='#essays'?render():location.hash='#essays'},
- exp(){const o=D[k].find(x=>x.id===id),x=b.dataset.e;o.exps=o.exps.includes(x)?o.exps.filter(y=>y!==x):[...o.exps,x];save();render(1)},
- copy(){copy(es.text)},cpall(){copy(JSON.stringify(D,null,1))},ver(){if(!es.text)return toast('저장할 본문이 없습니다.');es.vers.push({t:new Date().toLocaleString('ko-KR'),text:es.text});save();render(1);toast('버전을 저장했습니다.')},
- back(){const o=es.text;es.text=es.vers[+i].text;save();render(1);toast('이전 버전으로 되돌렸습니다.',()=>{es.text=o;save();render(1)})},
- dl(){dl(`job-data-${now()}.json`,'application/json',JSON.stringify(D,null,1))},ics(){dl('job-schedule.ics','text/calendar',ics())},keepme(){runSync('push')},keepgh(){runSync('pull')}})[a]?.()});
-$('#toast').addEventListener('click',e=>{if(e.target.id==='undo'){const u=undo;$('#toast').style.display='none';u?.()}});
-addEventListener('hashchange',()=>render());render();
-}
-</script></body></html>
+<meta name="description" content="지원 회사, 일정, 자기소개서, 경험을 한곳에서 관리하는 개인용 웹앱">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body><div id="app" style="height:100%"></div><noscript>이 앱은 자바스크립트가 필요합니다.</noscript>
+<script type="module" src="app.js?v=2"></script></body>
+</html>
