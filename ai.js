@@ -1,5 +1,5 @@
 /* AI 도우미: KENTECH AI 게이트웨이 또는 Claude API 호출, 도구, 요금 계산. 키와 대화는 이 브라우저에만 둔다. */
-import*as M from'./store.js?v=15';import{AX,TIER}from'./rate.js?v=15';
+import*as M from'./store.js?v=16';import{AX,TIER}from'./rate.js?v=16';
 const{S,ls,uid,now,stamp,num,md,change,log,STAGES,ESS,AREAS,LOGS}=M;
 /* 가격: 100만 토큰당 달러. https://platform.claude.com/docs/en/models/overview (2026-12-26 확인) */
 export const MODELS={'claude-sonnet-5-6':{n:'Sonnet 5.6',d:'기본, 빠르고 고름',i:2,o:10,c:.05},'claude-opus-5-6':{n:'Opus 5.6',d:'첨삭과 전략에',i:4,o:20,c:.05},'claude-fable-5-2':{n:'Fable 5.2',d:'가장 깊지만 비쌈',i:8,o:40,c:.025},'claude-haiku-5-5':{n:'Haiku 5.5',d:'짧은 질문에, 가장 저렴',i:.1,o:.5,c:.1,big:5}};
@@ -68,6 +68,8 @@ const RULES=`<역할>
 <도구>
 - 앱에 남길 내용이 생기면 말로만 권하지 말고 해당 도구로 제안합니다. 사용자가 화면에서 승인해야 반영되므로, 승인 전에는 반영했다고 말하지 않습니다.
 - <자료>에는 요약만 있습니다. 경험을 글이나 평가에 쓸 때는 read_data의 experience로 3C4P를, 회사를 다룰 때는 company로 저장된 공고 정보를 먼저 읽습니다.
+- id는 도구에만 넣습니다. 사용자는 id를 모르므로 답변과 reason, why에는 경험, 회사, 문항의 이름을 씁니다.
+- 이유와 약점은 도구를 부르기 전에 답변으로 설명하고, reason과 why에는 핵심만 한두 문장으로 적습니다.
 - 변경은 사용자가 요청한 범위로 제한합니다. 거절된 제안은 다시 내지 말고 이유를 묻거나 다른 방법을 제시합니다.
 </도구>
 
@@ -188,7 +190,7 @@ const TOOLS=[
  {name:'save_3c4p',description:'경험의 3C4P를 고치자고 제안합니다. 사용자가 말했거나 기록에 있는 내용만, 바꿀 칸만 넣습니다. 칸을 비우려면 빈 문자열을 넣습니다.',input_schema:obj({id:str('경험 id'),...Object.fromEntries(Object.entries(F34).map(([k,l])=>[k,str(l)])),reason:str('무엇을 근거로 바꿨는지 한 문장')},['id','reason'])},
  {name:'rate_experience',description:'경험의 별점과 쓰임을 바꾸자고 제안합니다. 바꿀 항목만 넣습니다.',input_schema:obj({id:str('경험 id'),...Object.fromEntries(SC.map(([k,l])=>[k,{type:'integer',minimum:1,maximum:5,description:l}])),t:{type:'string',enum:TIER,description:'쓰임'},why:str('이 점수를 준 근거. 한두 문장')},['id','why'])},
  {name:'add_experience',description:'기존 목록에 없는 새 경험을 추가하자고 제안합니다. 사용자가 말한 사실만 넣습니다.',input_schema:obj({name:str('경험 이름'),when:str('기간'),role:str('역할'),problem:str('문제'),did:str('한 일과 판단'),result:str('결과'),gap:str('아직 확인할 것')},['name','problem','did'])},
- {name:'link_experiences',description:'문항이나 회사에 쓸 경험을 정하자고 제안합니다. exps가 새 목록 전체가 됩니다.',input_schema:obj({essay:str('문항 id. 문항에 연결할 때'),co:str('회사 id. 회사에 연결할 때'),exps:{type:'array',items:{type:'string'},maxItems:6,description:'경험 id'},reason:str('고른 이유와 약점')},['exps','reason'])},
+ {name:'link_experiences',description:'문항이나 회사에 쓸 경험을 정하자고 제안합니다. exps가 새 목록 전체가 됩니다.',input_schema:obj({essay:str('문항 id. 문항에 연결할 때'),co:str('회사 id. 회사에 연결할 때'),exps:{type:'array',items:{type:'string'},maxItems:6,description:'경험 id'},reason:str('고른 이유를 한두 문장으로. id 대신 이름')},['exps','reason'])},
  {name:'report_postings',description:'원문을 열어 읽은 채용 공고를 앱에 저장합니다. 앱이 사용자의 기준으로 판정한 결과를 돌려줍니다. 공고를 찾으면 말로만 전하지 말고 반드시 이 도구를 씁니다.',input_schema:obj({postings:{type:'array',maxItems:25,items:obj({company:str(''),role:str('직무 이름'),url:str('실제로 연 공고 원문 주소'),official:{type:'boolean',description:'회사가 직접 운영하는 채용 페이지이면 true'},open:str('접수 시작 YYYY-MM-DD'),close:str('접수 마감 YYYY-MM-DD. 원문에 없으면 빈 문자열'),rolling:{type:'boolean',description:'상시 채용'},career:{type:'string',enum:['신입','경력','무관','미확인'],description:'신입이 지원할 수 있으면 신입'},degree:{type:'string',enum:['무관','고졸','전문학사','학사','석사','박사','미확인'],description:'지원에 필요한 최소 학위'},grad_until:str('졸업(예정)자로 인정하는 마지막 월 YYYY-MM. 기졸업자만 뽑으면 접수 마감 월. 원문에 없으면 빈 문자열'),grad_any:{type:'boolean',description:'졸업 시기 제한이 없다고 적혀 있으면 true'},start:str('입사일 YYYY-MM-DD. 월만 있으면 그 달 1일'),majors:{type:'array',items:{type:'string'},description:'모집 전공 표기'},major_any:{type:'boolean'},tasks:str('주요 업무 한두 문장'),english:str('어학 조건'),steps:{type:'array',items:{type:'string'}},evidence:str('졸업 시기와 경력 조건의 근거를 짧게')},['company','role','url','official','close','career','degree','grad_until','majors','tasks','evidence'])},checked:{type:'array',description:'확인하라고 받은 회사마다 하나씩. 공고가 없거나 페이지를 읽지 못한 회사도 넣습니다',items:obj({co:str('회사 id'),result:{type:'string',enum:['found','none','fail'],description:'found: 새 공고 있음, none: 채용 페이지를 읽었고 해당 공고 없음, fail: 읽지 못함'},url:str('실제로 연 페이지 주소. 못 열었으면 빈 문자열')},['co','result','url'])}},['postings'])},
  {name:'add_review',description:'틀린 문제를 복습 목록에 넣자고 제안합니다.',input_schema:obj({topic:str('유형. 예: 자료해석, 조건추리, DP'),text:str('문제 요약'),ans:str('풀이'),why:{type:'string',enum:['몰랐다','늦었다','실수했다']}},['topic','text','ans','why'])},
  {name:'add_log',description:'활동 기록을 남기자고 제안합니다.',input_schema:obj({type:{type:'string',enum:LOGS},text:str(''),co:str('회사 id 또는 빈 문자열')},['type','text'])}];
