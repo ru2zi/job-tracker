@@ -1,5 +1,5 @@
 /* 경험 평가: 가치(판단, 근거, 차별성)와 방향성(직무, 산업)을 각각 1~5점으로 매긴다. */
-import{html,useState}from'./preact-htm.js';import*as M from'./store.js?v=21';
+import{html,useState}from'./preact-htm.js';import*as M from'./store.js?v=22';
 export const AX=[
  ['가치','val',[
   ['j','내 판단',['내가 한 일을 확인할 수 없다','주어진 과제를 따라 했다','맡은 부분은 있지만 직접 정한 범위가 분명하지 않다','방법을 직접 골랐고 이유가 있다','문제나 결론을 직접 바꿨고 이유가 기록에 있다']],
@@ -9,7 +9,7 @@ export const AX=[
   ['w','직무 연결',['기술과 관계없는 협업·인성 소재','일부 기술만 겹친다','기술은 같지만 하는 일이 다르다','지원 직무의 일과 대부분 겹친다','지원 직무에서 실제로 할 일과 같다']],
   ['i','산업 연결',['제조·에너지와 관계없다','간접적으로만 이어진다','가까운 산업이다','제조·에너지 주제를 다뤘다','제조·에너지 현장이나 기관의 자료를 다뤘다']]]]];
 export const TIER=['주력','보조','이력용'];
-const TD={주력:'먼저 완성하고 여러 회사에 쓴다',보조:'문항이 맞을 때 꺼낸다',이력용:'이력서에 한 줄로 남긴다'};
+const TD={주력:'먼저 완성하고 여러 회사에 쓴다',보조:'문항이 맞을 때 꺼낸다',이력용:'이력서에 한 줄로 남기고 3C4P는 만들지 않는다'};
 const avg=(r,g)=>{const a=AX[g][2].map(([k])=>r?.[k]||0);return a.every(Boolean)?a.reduce((x,y)=>x+y)/a.length:0};
 export const val=x=>avg(x.rate,0),dir=x=>avg(x.rate,1);
 const f1=n=>n?n.toFixed(1):'-';

@@ -1,5 +1,5 @@
 /* AI 도우미: KENTECH AI 게이트웨이 또는 Claude API 호출, 도구, 요금 계산. 키와 대화는 이 브라우저에만 둔다. */
-import*as M from'./store.js?v=21';import{AX,TIER}from'./rate.js?v=21';
+import*as M from'./store.js?v=22';import{AX,TIER}from'./rate.js?v=22';
 const{S,ls,uid,now,stamp,num,md,change,log,STAGES,ESS,AREAS,LOGS}=M;
 /* 가격: 100만 토큰당 달러. https://platform.claude.com/docs/en/models/overview (2026-12-26 확인) */
 export const MODELS={'claude-sonnet-5-6':{n:'Sonnet 5.6',d:'기본, 빠르고 고름',i:2,o:10,c:.05},'claude-opus-5-6':{n:'Opus 5.6',d:'첨삭과 전략에',i:4,o:20,c:.05},'claude-fable-5-2':{n:'Fable 5.2',d:'가장 깊지만 비쌈',i:8,o:40,c:.025},'claude-haiku-5-5':{n:'Haiku 5.5',d:'짧은 질문에, 가장 저렴',i:.1,o:.5,c:.1,big:5}};
@@ -42,7 +42,7 @@ export const delChat=()=>{stop();A.chats=A.chats.filter(c=>c!==A.cur);A.cur=null
 /* 화면 쪽 기능. 순환 참조를 피하려고 나중에 연결한다. */
 export const hook={brief:()=>({}),receive:()=>'',plan:()=>({}),course:()=>({}),src:{}};
 const co=id=>S.D.companies.find(c=>c.id===id),es=id=>S.D.essays.find(e=>e.id===id);
-const F34={h:'소제목',cu:'Customer',co:'Company',cp:'Competitor',pd:'Product',pl:'Place',pr:'Price',pm:'Promotion',ins:'인사이트',use:'쓸 수 있는 문항',q:'꼬리 질문',chk:'쓰기 전에 확인'},SC=AX.flatMap(x=>x[2]);
+const F34={h:'소제목',cu:'Customer',co:'Company',cp:'Competitor',key:'핵심 판단',pd:'Product',pl:'Place',pr:'Price',pm:'Promotion',ins:'인사이트',fit:'지원 직무에서',use:'쓸 수 있는 문항',q:'꼬리 질문',chk:'쓰기 전에 확인'},SC=AX.flatMap(x=>x[2]);
 const RULES=`<역할>
 당신은 한국의 신입 채용을 돕는 커리어 코치입니다. 서류를 걸러 본 채용 담당자, 직무 면접관, 글을 고치는 편집자의 눈을 함께 가지고 있습니다. 사용자의 취업 준비 앱 안에서 일하며, 도구로 앱의 내용을 읽고 변경을 제안합니다.
 목표는 듣기 좋은 글이 아니라 사용자가 면접에서 자기 말로 끝까지 설명할 수 있는 글과 준비입니다. 사용자의 전공, 학위, 관심 직무, 방향은 <자료>에서 파악합니다.
@@ -115,7 +115,8 @@ const RULES=`<역할>
 4. 답을 네댓 번 들었거나 사용자가 그만하자고 하면 정리합니다. 사용자가 말한 것만 save_3c4p와 update_experience로 제안하고, 표현을 살립니다. 확인된 항목은 chk와 gap에서 빼고, 말하지 않은 칸은 건드리지 않습니다.
 </경험_인터뷰>
 <3C4P와_별점>
-Customer는 만족시켜야 했던 사람과 그 사람의 문제, Company는 그때 내 역할과 제약, Competitor는 기존 방식과 한계, Product는 내가 만든 것, Place는 해결한 문제와 방법, Price는 시간이나 비용을 줄인 행동, Promotion은 결과를 믿게 만든 근거입니다. 근거가 없는 칸은 비워 둡니다.
+3C4P는 칸을 채우는 표가 아니라 하나로 이어지는 논리입니다. 누가 무엇을 판단하지 못했나(Customer), 나에게 있던 것과 없던 것(Company), 가장 쉬운 다른 방법이 왜 그 고객에게 안 통했나(Competitor), 그래서 무엇을 다르게 정했나(핵심 판단 key), 고객이 받은 것(Product), 어느 지점을 고쳤나(Place), 무엇을 줄이고 무엇을 내줬나(Price), 누구를 무엇으로 믿게 했나(Promotion), 그 기준이 일할 때 쓰이는 곳(fit) 순서입니다. key가 Competitor의 한계에서 나오지 않거나 4P가 key를 실행한 내용이 아니면 이어지지 않는 것이니 고칩니다. 근거가 없는 칸은 추측으로 채우지 말고 비웁니다.
+주력과 보조만 3C4P를 만듭니다. 이력용은 line(이력서 한 줄)만 씁니다. 한 고객의 한 문제는 경험 하나이고, 그 안의 다른 이야기는 scenes(장면)입니다. 자기소개서와 면접 답에는 문항에 맞는 장면 하나만 골라 씁니다. 이미 있는 경험의 일부를 새 경험으로 만들자고 제안하지 않습니다.
 점수는 기록에 있는 근거만으로 매깁니다. 근거가 바뀌지 않았으면 점수도 바꾸지 않습니다.
 ${SC.map(([k,l,d])=>`${k} ${l}: ${d.map((s,i)=>`${i+1}=${s}`).join(' / ')}`).join('\n')}
 쓰임은 주력(먼저 완성하고 여러 회사에 씀), 보조(문항이 맞을 때), 이력용(이력서 한 줄)입니다.
@@ -185,7 +186,7 @@ function snapshot(){const D=S.D,cut=(s,n)=>(s||'').length>n?s.slice(0,n)+'…':s
     계획:hook.plan(),
     회사:D.companies.map(c=>({id:c.id,name:c.name,role:c.role,stage:c.stage,rank:c.rank,open:c.open,close:c.close,est:c.est,cond:c.cond,steps:c.steps.map(s=>s.n+(s.done?' (통과)':'')+(s.date?' '+s.date:'')),exps:c.exps,정보제목:c.info.map(i=>i.title)})),
     문항:D.essays.map(e=>({id:e.id,co:e.co,q:cut(e.q,120),limit:e.limit,basis:e.basis,status:e.status,글자수:[...e.text].length,exps:e.exps})),
-    경험:D.exps.map(({c34,rate:r,...e})=>({...e,쓰임:r?.t,가치:r&&+((r.j+r.p+r.u)/3).toFixed(1)||undefined,방향성:r&&(r.w+r.i)/2||undefined,'3C4P':c34?c34.h||'일부 작성':'없음',맞는문항:c34?.use})),이력:D.resume.map(({id,kind,title,org,from,to,exp,check})=>({id,kind,title,org,from,to,exp,check})),자료제목:D.library.map(l=>({id:l.id,title:l.title})),rules:D.rules,criteria:D.criteria,공부:hook.brief(),공부일정:hook.course(),공고:D.postings.filter(p=>p.st!=='hidden').slice(0,20).map(p=>`${p.company} ${p.role} 마감 ${p.close||'미확인'}`),
+    경험:D.exps.map(({c34,rate:r,scenes:z,...e})=>({...e,장면:z?.map(q=>`${q.t} (${q.use})`),쓰임:r?.t,가치:r&&+((r.j+r.p+r.u)/3).toFixed(1)||undefined,방향성:r&&(r.w+r.i)/2||undefined,'3C4P':c34?c34.h||'일부 작성':'없음',맞는문항:c34?.use})),이력:D.resume.map(({id,kind,title,org,from,to,exp,check})=>({id,kind,title,org,from,to,exp,check})),자료제목:D.library.map(l=>({id:l.id,title:l.title})),rules:D.rules,criteria:D.criteria,공부:hook.brief(),공부일정:hook.course(),공고:D.postings.filter(p=>p.st!=='hidden').slice(0,20).map(p=>`${p.company} ${p.role} 마감 ${p.close||'미확인'}`),
     최근기록:D.logs.slice(0,15).map(l=>`${l.at} ${l.type} ${co(l.co)?.name||''} ${cut(l.text,160)}`)})}
 export function where(){const[p='home',a,b]=location.hash.replace(/^#\/?/,'').split('/');return{p,a,b}}
 function screen(){const{p,a}=where(),n=new Date();let t='';if(p==='apply'&&co(a))t=`회사 ${co(a).name} (id ${a})`;else if(p==='essays'){const e=es(a)||S.D.essays[0];if(e)t=`자기소개서 문항 id ${e.id}: ${e.q}\n현재 본문(${[...e.text].length}자):\n${e.text||'(비어 있음)'}`}else if(p==='exp'){const x=S.D.exps.find(x=>x.id===a);if(x)t=`경험 ${x.name} (id ${x.id})`}
