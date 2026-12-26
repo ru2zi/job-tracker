@@ -71,7 +71,7 @@ export function replace(d){S.D=norm(d);touch();flush()}
 /* GitHub 비공개 저장소 */
 export const tok=()=>ls.get(K+'-tok','sessionStorage')||ls.get(K+'-tok')||'';
 /* GitHub 로그인. 접근 토큰은 8시간짜리이고 갱신 토큰으로 자동으로 새로 받는다. */
-import{AUTH as SRV,REPO}from'./config.js?v=10';
+import{AUTH as SRV,REPO}from'./config.js?v=11';
 export const AUTH=SRV,GHWEB='https://github.com';
 const AK=K+'-auth',where=()=>ls.get(AK,'sessionStorage')?'sessionStorage':'localStorage';
 export const auth=()=>{try{return JSON.parse(ls.get(AK,where()))}catch{return null}};
@@ -88,8 +88,13 @@ export async function login(keep=true){if(S.sync.state!=='busy')say('busy','GitH
   const v=rnd(),state=rnd();ls.set(AK+'-go',JSON.stringify({v,state,slug:c.slug,hash:location.hash}),'sessionStorage');
   location.href=GHWEB+'/login/oauth/authorize?'+new URLSearchParams({client_id:c.client_id,redirect_uri:location.origin+location.pathname,state,scope:'offline_access',code_challenge:b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),code_challenge_method:'S256',allow_signup:'false'})}catch(e){say('error',e.message)}}
 export const installURL=()=>`${GHWEB}/apps/${auth()?.slug||''}/installations/new`;
+/* 다른 기기 연결: 연결된 기기가 보여 주는 QR의 주소. 토큰은 # 뒤에 있어 서버로 전송되지 않고, 열자마자 주소에서 지운다.
+   저장소는 주소에서 받지 않고 늘 내 저장소(home)만 쓴다. 남이 만든 주소로 내 자료가 다른 저장소에 올라가지 않게 하기 위해서다. */
+export const pairURL=()=>tok()&&!auth()&&S.meta.repo===home?location.origin+location.pathname+'#pair='+tok()+'.'+(ls.get(K+'-exp')||''):'';
 /* GitHub에서 돌아왔을 때. 처리했으면 true */
-export async function back(){const q=new URLSearchParams(location.search);if(!AUTH)return false;const clean=h=>{history.replaceState(null,'',location.pathname+(h||location.hash));dispatchEvent(new Event('hashchange'))};
+export async function back(){const pr=/^#pair=(\w+)\.?([\d-]*)$/.exec(location.hash);if(pr){history.replaceState(null,'',location.pathname+'#/home');if(!home||!isTok(pr[1])){toast('연결 주소가 올바르지 않습니다');return false}
+    if(auth())return false;const was=tok(),e0=ls.get(K+'-exp');await connect(home,pr[1],true);if(S.sync.state==='error'&&was){setTok(was,true);ls.set(K+'-exp',e0);await sync();return true}/* 못 쓰는 토큰이면 원래 연결을 되살린다 */if(/^\d{4}-\d\d-\d\d$/.test(pr[2]))ls.set(K+'-exp',pr[2]);toast(S.sync.state==='ok'?'이 기기를 연결했습니다. 이제 링크만 열면 됩니다':S.sync.msg||'연결을 확인하세요');return true}
+  const q=new URLSearchParams(location.search);if(!AUTH)return false;const clean=h=>{history.replaceState(null,'',location.pathname+(h||location.hash));dispatchEvent(new Event('hashchange'))};
   if(q.get('login')){clean('#/settings');await login(ls.get(AK+'-keep','sessionStorage')!=='0');return true}
   if(q.get('installed')){clean('#/settings');return false}
   if(!q.get('code')&&!q.get('error')||!q.get('state'))return false;
@@ -128,12 +133,12 @@ export async function sync(force){
 }
 export const owner=/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'';
 export const home=REPO||(owner?owner+'/job-tracker-data':'');
-export const tokenURL=r=>`https://github.com/settings/personal-access-tokens/new?name=job-tracker&description=${encodeURIComponent('취업 준비 관리 동기화')}&target_name=${encodeURIComponent((r||'').split('/')[0])}&expires_in=366&contents=write`;
+export const tokenURL=r=>`https://github.com/settings/personal-access-tokens/new?name=job-tracker&description=${encodeURIComponent('취업 준비 관리 동기화')}&target_name=${encodeURIComponent((r||'').split('/')[0])}&expires_in=365&contents=write`;
 /* 토큰 화면에서 복사해 온 값인지 확인한다 */
 export const isTok=s=>/^(github_pat_\w{30,}|gh[a-z]_\w{30,})$/.test(s);
-/* 토큰 만료까지 남은 날. GitHub가 알려 준 날짜, 없으면 연결한 날부터 366일로 본다. */
+/* 토큰 만료까지 남은 날. GitHub가 알려 준 날짜, 없으면 연결한 날부터 365일로 본다. */
 export const tokLeft=()=>{const e=ls.get(K+'-exp');return tok()&&!auth()&&e?num(e)-num(now()):null};
-export const connect=(repo,t,keep)=>{if(repo!==S.meta.repo)S.meta={repo,dirty:!!S.D};if(t){setAuth(null);ls.set(K+'-exp',day(num(now())+366))}if(t||keep!==!!ls.get(K+'-tok'))setTok(t||tok(),keep);ls.set(K+'-sync',JSON.stringify(S.meta));return sync()};
+export const connect=(repo,t,keep)=>{if(repo!==S.meta.repo)S.meta={repo,dirty:!!S.D};if(t){setAuth(null);ls.set(K+'-exp',day(num(now())+365))}if(t||keep!==!!ls.get(K+'-tok'))setTok(t||tok(),keep);ls.set(K+'-sync',JSON.stringify(S.meta));return sync()};
 export const disconnect=()=>{setAuth(null);setTok(null,false);ls.set(K+'-tok',null);S.meta={dirty:true};ls.set(K+'-sync',JSON.stringify(S.meta));say('off')};
 
 export const file=(n,t,s)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};

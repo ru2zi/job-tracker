@@ -23,6 +23,8 @@
 
 설정 화면의 **GitHub에서 토큰 만들기**를 누르면 이름, 만료일(1년), 권한이 채워진 화면이 열립니다. 비공개 저장소 하나만 골라 토큰을 만들고 복사한 뒤 앱으로 돌아오면 자동으로 연결됩니다. 기기마다 한 번만 하면 됩니다. 그 뒤에는 앱을 열 때 최신 내용을 가져오고, 수정하면 30초쯤 뒤에 자동으로 커밋합니다. 만료 14일 전부터 홈에서 알려 줍니다.
 
+휴대폰은 연결된 PC의 설정에서 **휴대폰 연결하기**를 눌러 나온 QR을 찍으면 토큰을 입력하지 않아도 연결됩니다. QR에는 토큰이 들어 있으므로 다른 사람에게 보내지 마세요.
+
 클립보드는 토큰 만들기를 누른 뒤 앱으로 돌아왔을 때와 붙여넣기 버튼을 눌렀을 때만 읽고, GitHub 토큰 모양이 아니면 버립니다.
 
 ### GitHub 로그인
@@ -55,6 +57,7 @@
 | `more.js` | 공부와 공고 화면 |
 | `style.css` | 디자인 |
 | `preact-htm.js` | [htm](https://github.com/developit/htm) 3.1.1과 Preact |
+| `qr.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT) |
 | `icons.js` | [Lucide](https://lucide.dev) 아이콘 (ISC) |
 
 글꼴은 [Pretendard](https://github.com/orioncactus/pretendard)(OFL)를 사용합니다.
