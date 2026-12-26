@@ -47,7 +47,7 @@ export const size=()=>S.D?new TextEncoder().encode(pack(S.D)).length:0;
 /* a에 없는 것만 b에서 가져온다. 같은 항목의 값이 다르면 a를 남기고, 이력은 고친 횟수(rev)가 많은 쪽을 쓴다. */
 export function merge(a,b){
   let n=0;
-  for(const k of COLS)for(const x of b[k]){const y=a[k].find(z=>z.id===x.id);if(!y){a[k].push(x);n++}else if((k==='resume'||k==='exps')&&(x.rev||0)>(y.rev||0)){Object.assign(y,x);n++}else for(const p in x)if(y[p]===undefined||(p==='info'&&!y.info.length&&x.info.length)){y[p]=x[p];n++}}
+  for(const k of COLS)for(const x of b[k]){const y=a[k].find(z=>z.id===x.id);if(!y){/* 경험은 가져온 목록에서 앞에 있던 경험 바로 뒤에 넣는다 */const q=k==='exps'?a[k].findIndex(z=>z.id===b[k][b[k].indexOf(x)-1]?.id):-1;q<0?a[k].push(x):a[k].splice(q+1,0,x);n++}else if((k==='resume'||k==='exps')&&(x.rev||0)>(y.rev||0)){Object.assign(y,x);n++}else for(const p in x)if(y[p]===undefined||(p==='info'&&!y.info.length&&x.info.length)){y[p]=x[p];n++}}
   for(const k of['phases','rules'])if(!a[k].length)a[k]=b[k];
   if(!a.criteria&&b.criteria)a.criteria=b.criteria;
   a.logs.sort((x,y)=>x.at<y.at?1:-1);
@@ -71,7 +71,7 @@ export function replace(d){S.D=norm(d);touch();flush()}
 /* GitHub 비공개 저장소 */
 export const tok=()=>ls.get(K+'-tok','sessionStorage')||ls.get(K+'-tok')||'';
 /* GitHub 로그인. 접근 토큰은 8시간짜리이고 갱신 토큰으로 자동으로 새로 받는다. */
-import{AUTH as SRV,REPO}from'./config.js?v=12';
+import{AUTH as SRV,REPO}from'./config.js?v=13';
 export const AUTH=SRV,GHWEB='https://github.com';
 const AK=K+'-auth',where=()=>ls.get(AK,'sessionStorage')?'sessionStorage':'localStorage';
 export const auth=()=>{try{return JSON.parse(ls.get(AK,where()))}catch{return null}};
