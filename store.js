@@ -56,9 +56,12 @@ export function merge(a,b){
 
 export const S={D:null,meta:{},sync:{state:'off',msg:''},toast:null,ver:0,saved:true};
 const subs=new Set();export const sub=f=>{subs.add(f);return()=>subs.delete(f)};export const bump=()=>{S.ver++;subs.forEach(f=>f(S.ver))};
-export function load(){try{S.meta=JSON.parse(ls.get(K+'-sync')||'{}')}catch{}const t=ls.get(K);if(t)try{S.D=norm(JSON.parse(t))}catch{S.D=null}}
-let st;export function flush(){clearTimeout(st);if(S.D){S.saved=ls.set(K,JSON.stringify(S.D));ls.set(K+'-sync',JSON.stringify(S.meta))}}
-let auto;export function touch(){S.meta.dirty=true;S.D.at=stamp();S.edit=(S.edit||0)+1;clearTimeout(st);st=setTimeout(flush,250);if(S.meta.repo&&tok()){clearTimeout(auto);auto=setTimeout(()=>sync(),30000);if(S.sync.state==='ok')S.sync={state:'wait',msg:'올릴 내용 있음'}}bump()}
+export function load(){try{S.meta=JSON.parse(ls.get(K+'-sync')||'{}')}catch{}const t=ls.get(K);if(t)try{S.D=norm(JSON.parse(t))}catch{S.D=null}ver=ls.get(K+'-n')}
+/* 여러 탭: 저장할 때마다 번호를 바꾼다. 잠들었던 탭이 옛 내용으로 덮어쓰지 않도록, 쓰기 전에 다른 탭이 저장했는지 보고 먼저 받아들인다. */
+let ver=null,un=false;
+export function seen(){if(ls.get(K+'-n')===ver)return false;const mine=un?S.D:null;load();if(mine&&S.D&&mine!==S.D){merge(mine,S.D);S.D=mine;S.meta.dirty=true}return true}
+let st;export function flush(force){clearTimeout(st);if(!S.D||!un&&force!==true)return;seen();S.saved=ls.set(K,JSON.stringify(S.D));ls.set(K+'-sync',JSON.stringify(S.meta));ver=uid();ls.set(K+'-n',ver);un=false}
+let auto;export function touch(){un=true;S.meta.dirty=true;S.D.at=stamp();S.edit=(S.edit||0)+1;clearTimeout(st);st=setTimeout(flush,250);if(S.meta.repo&&tok()){clearTimeout(auto);auto=setTimeout(()=>sync(),30000);if(S.sync.state==='ok')S.sync={state:'wait',msg:'올릴 내용 있음'}}bump()}
 let tt;export function toast(msg,undo){S.toast={msg,undo};clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;bump()},6000);bump()}
 /* 같은 항목을 10분 안에 거듭 고치면 자동 기록을 새로 쌓지 않고 마지막 것을 고친다 */
 export const log=(type,text,co='',extra={})=>{const l=S.D.logs[0],h=x=>x.split(':')[0],w=text.split('에서 ');
@@ -71,7 +74,7 @@ export function replace(d){S.D=norm(d);touch();flush()}
 /* GitHub 비공개 저장소 */
 export const tok=()=>ls.get(K+'-tok','sessionStorage')||ls.get(K+'-tok')||'';
 /* GitHub 로그인. 접근 토큰은 8시간짜리이고 갱신 토큰으로 자동으로 새로 받는다. */
-import{AUTH as SRV,REPO}from'./config.js?v=17';
+import{AUTH as SRV,REPO}from'./config.js?v=18';
 export const AUTH=SRV,GHWEB='https://github.com';
 const AK=K+'-auth',where=()=>ls.get(AK,'sessionStorage')?'sessionStorage':'localStorage';
 export const auth=()=>{try{return JSON.parse(ls.get(AK,where()))}catch{return null}};
@@ -114,13 +117,13 @@ async function gh(path,o={},again){await fresh(again);let r;try{r=await fetch('h
 const say=(state,msg='')=>{S.sync={state,msg};bump()};
 let busy=false,remote=null;
 export async function sync(force){
-  if(busy)return;const R=S.meta.repo;if(!R||!tok())return say('off');busy=true;clearTimeout(auto);say('busy','동기화 중');
+  if(busy)return;seen();const R=S.meta.repo;if(!R||!tok())return say('off');busy=true;clearTimeout(auto);say('busy','동기화 중');
   try{
     const info=await gh(R);if(!info.private)throw Error('이 저장소는 공개 상태입니다. 비공개로 바꾸기 전에는 올리지 않습니다.');
     const r=await gh(R+'/contents/data.json',{miss:1});remote=r;
-    const done=(sha,clean=true)=>{S.meta={repo:R,sha,dirty:!clean,at:stamp()};flush();say(clean?'ok':'wait')};
+    const done=(sha,clean=true)=>{const other=seen();S.meta={repo:R,sha,dirty:!clean||other,at:stamp()};flush(true);say(clean?'ok':'wait')};
     const text=r&&(r.content?u64(r.content):await gh(R+'/contents/data.json',{raw:1}));/* 1MB가 넘으면 본문이 비어 오므로 원문으로 다시 받는다 */
-    const pull=()=>{S.D=norm(JSON.parse(text));done(r.sha)};
+    const pull=()=>{if(seen()&&S.meta.dirty)return say('wait','올릴 내용 있음');S.D=norm(JSON.parse(text));un=false;done(r.sha)};
     /* 저장 시각만 다르고 내용이 같으면 올리지 않는다 */const same=()=>{try{const a=JSON.parse(text);return JSON.stringify({...a,at:0})===JSON.stringify({...S.D,at:0})}catch{return false}};
     const push=async()=>{S.D||=norm({tasks:[],companies:[]});if(r&&same())return done(r.sha);const e=S.edit,m=(S.D.logs[0]?.text||'업데이트').slice(0,70);const x=await gh(R+'/contents/data.json',{method:'PUT',body:JSON.stringify({message:m,content:b64(pack(S.D)),...(r?{sha:r.sha}:{})})});done(x.content.sha,S.edit===e)};
     if(!r||force==='push')await push();

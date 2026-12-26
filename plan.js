@@ -1,9 +1,9 @@
 /* 계획: 목표, 이번 주, 할 일, 돌아보기 */
 import{html,useState}from'./preact-htm.js';
-import*as M from'./store.js?v=17';
-import{I,Tabs,Form,Opts,Mono,open,go,cls,rm,editTask,tick,Dot}from'./app.js?v=17';
-import{Do}from'./assistant.js?v=17';
-import{Auto}from'./size.js?v=17';
+import*as M from'./store.js?v=18';
+import{I,Tabs,Form,Opts,Mono,open,go,cls,rm,editTask,tick,Dot}from'./app.js?v=18';
+import{Do}from'./assistant.js?v=18';
+import{Auto}from'./size.js?v=18';
 const{S,uid,now,num,gap,md,day,change,log,toast,AREAS,STAGES}=M;
 const co=id=>S.D.companies.find(c=>c.id===id),TODAY=()=>num(now());
 export const monday=(n=TODAY())=>n-(new Date(n*864e5).getUTCDay()+6)%7;
