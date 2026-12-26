@@ -1,10 +1,10 @@
 /* 공부 관리와 공고 화면 */
 import{html,useState,useEffect,useRef}from'./preact-htm.js';
-import*as M from'./store.js?v=20';
-import*as F from'./fit.js?v=20';
-import{A,key,send,setConf}from'./ai.js?v=20';
-import{ask}from'./assistant.js?v=20';
-import{I,Seg,Tabs,Form,Dialog,Opts,Mono,open,shut,go,cls,rm}from'./app.js?v=20';import{phone}from'./app.js?v=20';
+import*as M from'./store.js?v=21';
+import*as F from'./fit.js?v=21';
+import{A,key,send,setConf}from'./ai.js?v=21';
+import{ask}from'./assistant.js?v=21';
+import{I,Seg,Tabs,Form,Dialog,Opts,Mono,open,shut,go,cls,rm}from'./app.js?v=21';import{phone}from'./app.js?v=21';
 const{S,uid,now,num,gap,md,change,log,toast}=M;
 export const TESTS={GSAT:[['응용수리',2],['자료해석',18],['명제',3],['조건추리',11],['도형추리',3],['도식추리',4],['단어유추',2],['논리추론',7]],SKCT:[['언어이해',20],['자료해석',20],['창의수리',20],['언어추리',20],['수열추리',20]]};
 const RES=['혼자 해결','힌트 보고 해결','못 풀었음'],WHY=['몰랐다','늦었다','실수했다'],STEP=[1,3,7,21],TOP=['구현','문자열','정렬·탐색','해시','스택·큐','DFS·BFS','DP','그리디','SQL 조회','SQL 집계','SQL 조인','기타'];
@@ -34,7 +34,7 @@ const solve=c=>editCode(null,{title:c.t,url:c.url,topic:c.topic||'구현',lang:c
 /* 한 줄: 제목을 누르면 문제가 열리고, 체크하면 푼 결과를 적는다 */
 export const Lesson=({c,old,slim,act})=>{const u=/^https?:/.test(c.url||''),rec=c.done&&u&&of('code').find(s=>s.url===c.url);return html`<li class=${cls('task',c.done&&'done')}><input type="checkbox" class="ck" checked=${c.done} aria-label=${c.t+(isQ(c)&&!c.done?' 푼 결과 적기':' 완료')} title=${isQ(c)&&!c.done?'풀었으면 눌러서 결과를 적으세요':''} onClick=${e=>{if(isQ(c)&&!c.done){e.preventDefault();solve(c)}else doneC(c)}}/><div class="grow">${u?html`<a class="tt" href=${c.url} target="_blank" rel="noopener">${c.t}<${I} n="external-link"/></a>`:html`<button class="tt" onClick=${()=>editC(c)}>${c.t}</button>`}<div class="mute small">${[c.lv&&`레벨 ${c.lv}`,c.topic||slim&&KIND[c.k],c.min&&hm(+c.min),old&&`${md(c.wk).replace(/ .*/,'')} 주에서 남음`].filter(Boolean).join(', ')}</div>${c.note&&!c.done&&!slim&&html`<div class="mute small">${c.note}</div>`}</div>${rec?html`<span class=${cls('small nowrap',rec.res===RES[0]?'ok':'seal')}>${rec.res}</span>`:act&&!c.done&&html`<button class="btn bare" onClick=${()=>change(()=>{c.wk=plus(c.wk>mon()?c.wk:mon(),7)},{msg:'한 주 뒤로 옮겼습니다'})}>다음 주로</button>`}<button class="ib" aria-label=${c.t+' 일정 수정'} onClick=${()=>editC(c)}><${I} n="pen-line"/></button></li>`};
 const span=v=>`${md(v).replace(/ .*/,'')} ~ ${md(plus(v,6)).replace(/ .*/,'')}`;
-const Weekly=({v,ks,first})=>{const l=lessons(v).filter(c=>ks.includes(c.k)),ph=S.D.phases.find(z=>z.from<=plus(v,3)&&plus(v,3)<=z.to);return html`<details class="cw" open=${first}><summary><b class="num">${span(v)}</b><span class="mute small">${ph?.name||''}</span><span class="mute small num">${l.filter(c=>c.done).length}/${l.length}, ${hm(l.reduce((s,c)=>s+(+c.min||0),0))}</span></summary><ul>${l.map(c=>html`<${Lesson} c=${c} key=${c.id}/>`)}</ul></details>`};
+const Weekly=({v,ks,first})=>{const l=lessons(v).filter(c=>ks.includes(c.k)),what=[...new Set(l.map(c=>c.topic||c.t))].join(', ');return html`<details class="cw" open=${first}><summary><b class="num">${span(v)}</b><span class="mute small cut wt">${what}</span><span class="mute small num">${l.filter(c=>c.done).length}/${l.length}, ${hm(l.reduce((s,c)=>s+(+c.min||0),0))}</span></summary><ul>${l.map(c=>html`<${Lesson} c=${c} key=${c.id}/>`)}</ul></details>`};
 /* 한 과목의 전체 일정 */
 function Sched({ks,lib}){const w=mon(),L=S.D.course.filter(c=>ks.includes(c.k)),ws=[...new Set(L.map(c=>c.wk))].sort(),up=ws.filter(v=>v>=w),past=ws.filter(v=>v<w),why=S.D.library.find(x=>x.id===lib);
   return html`<section class="sec"><div class="row between"><h2>일정 <small class="mute num">${L.filter(c=>c.done).length}/${L.length}</small></h2><button class="btn bare" onClick=${()=>editC(null,ks[0])}><${I} n="plus"/>추가</button></div>

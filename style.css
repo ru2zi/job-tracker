@@ -244,3 +244,4 @@ svg .ax{font-size:12px;fill:var(--mute)}svg .ay{font-size:15px;font-weight:700;f
 .task a.tt{text-decoration:none;font-weight:500}.task a.tt:hover{color:var(--pen)}.task a.tt svg{width:13px;height:13px;margin-left:5px;vertical-align:-1px;color:var(--mute)}.task .ib{margin:-4px -4px -4px 0}.task .btn.bare{height:28px;padding:0 8px;margin-top:-2px;font-size:13px}.page h2 small{font-weight:400;font-size:13px}.calh{margin-bottom:14px}
 .dlg .moreb{margin:10px 0 0 -12px;white-space:normal;text-align:left;height:auto;min-height:36px}
 .task>.btn,.task>.ib{flex:none}.subj{margin-top:18px}.subj h3{font-size:14px;margin-bottom:2px}.subj h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:4px}
+.cw summary>b,.cw summary>:last-child{flex:none}.cw .wt{flex:1;min-width:0}.cw[open] .wt{visibility:hidden}
