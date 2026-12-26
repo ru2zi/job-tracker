@@ -1,5 +1,5 @@
 /* AI 도우미: KENTECH AI 게이트웨이 또는 Claude API 호출, 도구, 요금 계산. 키와 대화는 이 브라우저에만 둔다. */
-import*as M from'./store.js?v=24';import{AX,TIER}from'./rate.js?v=24';import*as N from'./intake.js?v=24';
+import*as M from'./store.js?v=25';import{AX,TIER}from'./rate.js?v=25';import*as N from'./intake.js?v=25';
 const{S,ls,uid,now,stamp,num,md,change,log,STAGES,ESS,AREAS,LOGS}=M;
 /* 가격: 100만 토큰당 달러. https://platform.claude.com/docs/en/models/overview (2026-12-26 확인) */
 export const MODELS={'claude-sonnet-5-6':{n:'Sonnet 5.6',d:'기본, 빠르고 고름',i:2,o:10,c:.05},'claude-opus-5-6':{n:'Opus 5.6',d:'첨삭과 전략에',i:4,o:20,c:.05},'claude-fable-5-2':{n:'Fable 5.2',d:'가장 깊지만 비쌈',i:8,o:40,c:.025},'claude-haiku-5-5':{n:'Haiku 5.5',d:'짧은 질문에, 가장 저렴',i:.1,o:.5,c:.1,big:5}};
@@ -84,12 +84,13 @@ const RULES=`<역할>
 </공고_분석>
 <공고_링크>
 공고 주소나 공고 그림만 받으면 무엇을 할지 묻지 말고 끝까지 진행합니다. 목표는 등록과 준비 일정입니다.
-1. 원문을 엽니다. 날짜나 자격이 없으면 그 페이지에 나온 회사 채용 페이지를 한 번 더 엽니다. 그래도 없으면 등록하지 말고, 빠진 것을 말하며 공고 글이나 화면 캡처를 붙여 달라고 합니다.
+1. 원문을 엽니다. 마감일이나 자격이 없으면 그 페이지에 나온 회사 채용 페이지 하나만 더 엽니다. 검색은 원문이 열리지 않을 때 한 번만 합니다. 원문이 열리지 않거나 자격까지 보이지 않을 때만 멈추고 공고 글이나 화면 캡처를 붙여 달라고 합니다.
+마감일만 없으면 멈추거나 되묻지 않습니다. close를 비우고 target에 제출 목표일을 오늘부터 7~10일 안으로 정해 등록을 제안합니다. 마감이 없는 공고는 채용되면 닫히므로 일찍 낼수록 낫습니다. 첫 할 일은 오늘이나 내일 지원 페이지에서 마감일과 문항을 확인하는 것입니다.
 2. 직무가 여럿이면 criteria의 관심 직무와 가장 가까운 하나를 고르고, 고른 이유와 다른 후보를 한 줄로 말합니다.
 3. report_postings로 저장해 판정을 받습니다. '맞지 않음'이면 걸리는 조건을 맨 앞에 말하고 그래도 등록할지 묻고 멈춥니다. '확인 필요'면 무엇을 확인할지 말하고 계속합니다.
 4. register_posting을 한 번 부릅니다. 접수 기간, 마감 시각, 전형, 문항은 원문 그대로 옮기고 없는 것은 비웁니다. 이미 등록한 회사면 co를 넣고, 그 회사의 기존 할 일은 move로 옮깁니다.
 5. 할 일은 오늘부터 마감까지 남은 날에 맞춰 4~8개로 나눕니다. 확인할 조건, 문항별 경험 고르기, 문항별 초안, 고쳐쓰기, 이력과 증빙 챙기기, 제출(마감 하루 전까지)의 순서입니다. 문항을 모르면 첫 할 일은 지원서를 열어 문항을 확인하는 것입니다. 사흘 이하로 남았으면 초안과 제출만 남깁니다. 이미 적어 둔 할 일과 다른 회사 마감이 몰린 날은 피합니다. 인적성이나 코딩테스트 준비는 공부일정에 있으면 새로 넣지 않습니다.
-6. 답변은 지원 가능 여부, 마감까지 남은 날, 가장 먼저 할 일 하나만 짧게 말합니다. 카드에 나온 내용을 되풀이하지 않습니다.
+6. 답변은 다섯 문장 안에서 지원 가능 여부, 마감까지 남은 날, 가장 먼저 할 일 하나만 말합니다. 카드에 나온 내용을 되풀이하지 않습니다.
 마감된 공고면 마감일을 말하고, 다음 접수를 추정해 준비 일정을 짤지 묻습니다. 원하면 estimated를 true로 하고 추정한 근거를 말합니다.
 </공고_링크>
 <지원_전략>
@@ -197,7 +198,7 @@ function snapshot(){const D=S.D,cut=(s,n)=>(s||'').length>n?s.slice(0,n)+'…':s
     계획:hook.plan(),
     회사:D.companies.map(c=>({id:c.id,name:c.name,role:c.role,stage:c.stage,rank:c.rank,open:c.open,close:c.close,est:c.est,cond:c.cond,steps:c.steps.map(s=>s.n+(s.done?' (통과)':'')+(s.date?' '+s.date:'')),exps:c.exps,정보제목:c.info.map(i=>i.title)})),
     문항:D.essays.map(e=>({id:e.id,co:e.co,q:cut(e.q,120),limit:e.limit,basis:e.basis,status:e.status,글자수:[...e.text].length,exps:e.exps})),
-    경험:D.exps.map(({c34,rate:r,scenes:z,...e})=>({...e,장면:z?.map(q=>`${q.t} (${q.use})`),쓰임:r?.t,가치:r&&+((r.j+r.p+r.u)/3).toFixed(1)||undefined,방향성:r&&(r.w+r.i)/2||undefined,'3C4P':c34?c34.h||'일부 작성':'없음',맞는문항:c34?.use})),이력:D.resume.map(({id,kind,title,org,from,to,exp,check})=>({id,kind,title,org,from,to,exp,check})),자료제목:D.library.map(l=>({id:l.id,title:l.title})),rules:D.rules,criteria:D.criteria,공부:hook.brief(),공부일정:hook.course(),공고:D.postings.filter(p=>p.st!=='hidden').slice(0,20).map(p=>`${p.company} ${p.role} 마감 ${p.close||'미확인'}`),
+    경험:D.exps.map(({c34,rate:r,scenes:z,...e})=>({...e,장면:z?.map(q=>`${q.t} (${q.use})`),쓰임:r?.t,가치:r&&+((r.j+r.p+r.u)/3).toFixed(1)||undefined,방향성:r&&(r.w+r.i)/2||undefined,'3C4P':c34?c34.h||'일부 작성':'없음',맞는문항:c34?.use})),이력:D.resume.map(({id,kind,title,org,from,to,exp,check})=>({id,kind,title,org,from,to,exp,check})),자료제목:D.library.map(l=>({id:l.id,title:l.title})),rules:D.rules,criteria:D.criteria,공부:hook.brief(),공부일정:hook.course(),공고:D.postings.filter(p=>!['hidden','gone'].includes(p.st)).slice(0,20).map(p=>`${p.company} ${p.role} 마감 ${p.close||'미확인'}`),
     최근기록:D.logs.slice(0,15).map(l=>`${l.at} ${l.type} ${co(l.co)?.name||''} ${cut(l.text,160)}`)})}
 export function where(){const[p='home',a,b]=location.hash.replace(/^#\/?/,'').split('/');return{p,a,b}}
 function screen(){const{p,a}=where(),n=new Date();let t='';if(p==='apply'&&co(a))t=`회사 ${co(a).name} (id ${a})`;else if(p==='essays'){const e=es(a)||S.D.essays[0];if(e)t=`자기소개서 문항 id ${e.id}: ${e.q}\n현재 본문(${[...e.text].length}자):\n${e.text||'(비어 있음)'}`}else if(p==='exp'){const x=S.D.exps.find(x=>x.id===a);if(x)t=`경험 ${x.name} (id ${x.id})`}
@@ -301,7 +302,7 @@ const errText=(st,e)=>{const m=e?.message||'',g=gw();
 /* 게이트웨이에는 널리 지원되는 방식으로만 캐시를 표시한다: 마지막 메시지의 끝 블록 */
 const mark=l=>l.map((m,i)=>i<l.length-1?m:{...m,content:m.content.map((b,k)=>k===m.content.length-1&&/^(text|tool_result)$/.test(b.type)?{...b,cache_control:{type:'ephemeral'}}:b)});
 async function call(c,web,max){const m=model(),g=gw(),ef=eff(c,m);max||={high:32000,xhigh:64000}[ef]||16000;const msgs=c.msgs.map(({role,content})=>({role,content}));
-  const tools=[...TOOLS,...(web?[{type:'web_search_20250305',name:'web_search',max_uses:c.deep?12:5,user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}},...(g?[]:[{type:'web_fetch_20250910',name:'web_fetch',max_uses:c.deep?15:5,max_content_tokens:7000}])]:[]),...(g&&A.conf.web?[PAGE]:[])];
+  const tools=[...TOOLS,...(web?[{type:'web_search_20250305',name:'web_search',max_uses:c.deep?12:c.link?1:5,user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}},...(g?[]:[{type:'web_fetch_20250910',name:'web_fetch',max_uses:c.deep?15:5,max_content_tokens:7000}])]:[]),...(g&&A.conf.web?[PAGE]:[])];
   let r;try{r=await fetch(g?GW+'/claude/v1/messages/':'https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':key(),'anthropic-version':'2023-06-01',...(g?{}:{'anthropic-dangerous-direct-browser-access':'true'})},body:JSON.stringify({model:m,max_tokens:max,stream:true,...(ef?{output_config:{effort:ef}}:{}),...(g?{}:{cache_control:{type:'ephemeral'}}),system:[{type:'text',text:RULES+(A.conf.note.trim()?`\n\n<사용자가_정한_규칙>\n말투, 형식, 우선순위에 대해 사용자가 직접 적은 규칙입니다. 사실_원칙 안에서 따릅니다.\n${A.conf.note.trim()}\n</사용자가_정한_규칙>`:'')},{type:'text',text:'<자료>\n'+snapshot()+'\n</자료>',cache_control:{type:'ephemeral'}}],tools,messages:g?mark(msgs):msgs})})}catch(e){if(e.name==='AbortError')throw e;throw new Fail(`${g?'KENTECH AI':'Claude'}에 연결할 수 없습니다. 인터넷 연결을 확인하세요.`)}
   if(!r.ok){const e=await errBody(r);/* 남은 크레딧이 예상액보다 적으면 답변 길이를 줄여 한 번 더 */if(g&&e.code===6010&&max>4000)return call(c,web,4000);if(ef&&r.status===400&&/effort|output_config/i.test(e?.message||'')){NOE[m]=ef==='xhigh'?'xhigh':true;return call(c,web)}/* 그림이 너무 크거나 열리지 않으면 빼고 다시 묻는다 */const js=JSON.stringify(c.msgs),web1=js.includes('"source":{"type":"url"');if(r.status===400&&(web1&&/image|url|robots|download|fetch/i.test(e?.message||'')||/image/i.test(e?.message||'')&&js.includes('"type":"image"'))){c.noimg=true;const no={type:'text',text:'(그림을 읽지 못했습니다. 너무 크거나 사이트가 자동 읽기를 막았습니다. 우회하지 말고, 글에서 확인하지 못한 내용이 있으면 화면 캡처를 붙여 달라고 하세요.)'},sw=a=>Array.isArray(a)?a.map(b=>b.type==='image'&&(!web1||b.source.type==='url')?no:Array.isArray(b.content)?{...b,content:sw(b.content)}:b):a;c.msgs=c.msgs.map(m=>({...m,content:sw(m.content)}));return call(c,web,max)}if(max>16000&&r.status===400&&/max_tokens/.test(e?.message||''))return call(c,web,16000);if(web&&r.status===400&&/web_(search|fetch)/.test(e?.message||'')){A.noWeb=true;return call(c,false)}throw new Fail(errText(r.status,e))}
   const B=[],buf={};let u={},why='',rest='',bill=null;const dec=new TextDecoder(),rd=r.body.getReader();A.live=B;
@@ -318,7 +319,7 @@ async function loop(c){let pages=0;ctl=new AbortController();const me=ctl;A.err=
     A.busy='생각하는 중';M.bump();const{content,why}=await call(c,A.conf.web&&!A.noWeb);if(ctl!==me)return;
     if(content.length)c.msgs.push({role:'assistant',content});if(why==='pause_turn')continue;
     const uses=content.filter(b=>b.type==='tool_use');if(!uses.length){if(why==='max_tokens')A.err='답변이 길어 잘렸습니다. "이어서"라고 보내면 계속합니다.';if(why==='refusal')A.err='이 요청에는 답할 수 없습니다. 다르게 물어보세요.';return fin(c)}
-    c.res={};for(const t of uses){if(t.name==='read_data'){const d=read(t.input||{});c.res[t.id]=d?{content:JSON.stringify(d)}:{content:'찾을 수 없습니다.',is_error:true}}else if(t.name==='read_page'){A.busy='원문 읽는 중';M.bump();const o=++pages>(c.deep?15:6)?{content:'한 번에 열 수 있는 페이지 수를 넘었습니다. 지금까지 읽은 것으로 답하세요.',is_error:true}:await page(c,t.input?.url);if(ctl!==me)return;c.res[t.id]=o}else if(t.name==='report_postings'){const seen=opened(c);c.res[t.id]={content:hook.receive(t.input?.postings,seen,!c.deep&&given(c),t.input?.checked)}}else{const e=check(t.name,t.input||{});if(e)c.res[t.id]={content:e,is_error:true}}}
+    c.res={};for(const t of uses){if(t.name==='read_data'){const d=read(t.input||{});c.res[t.id]=d?{content:JSON.stringify(d)}:{content:'찾을 수 없습니다.',is_error:true}}else if(t.name==='read_page'){A.busy='원문 읽는 중';M.bump();const o=++pages>(c.deep?15:6)?{content:'한 번에 열 수 있는 페이지 수를 넘었습니다. 지금까지 읽은 것으로 답하세요.',is_error:true}:await page(c,t.input?.url);if(ctl!==me)return;c.res[t.id]=o}else if(t.name==='report_postings'){const seen=opened(c);c.res[t.id]={content:hook.receive(t.input?.postings,seen,!c.deep&&given(c),t.input?.checked,c.deep)}}else{const e=check(t.name,t.input||{});if(e)c.res[t.id]={content:e,is_error:true}}}
     if(why==='max_tokens')for(const t of uses)c.res[t.id]={content:'입력이 잘렸습니다. 더 짧게 나눠 다시 제안하세요.',is_error:true};
     if(!settle(c))return fin(c)}
     A.err='단계가 많아 멈췄습니다. 이어서 하려면 메시지를 보내세요.';fin(c)
@@ -327,7 +328,7 @@ export const pending=c=>{const m=c?.msgs.at(-1);return m?.role==='assistant'?m.c
 function settle(c,text){const m=c.msgs.at(-1),uses=m?.role==='assistant'?m.content.filter(b=>b.type==='tool_use'):[];if(!uses.length||pending(c).length)return false;c.msgs.push({role:'user',content:[...uses.map(t=>{const{content,is_error}=c.res[t.id];return{type:'tool_result',tool_use_id:t.id,content,...(is_error?{is_error}:{})}}),...(text||[])],done:Object.fromEntries(uses.map(t=>[t.id,c.res[t.id].ui||'']))});c.res={};return true}
 export function decide(t,ok){const c=A.cur;c.res[t.id]=ok?{content:run(t.name,structuredClone(t.input)),ui:'ok'}:{content:'사용자가 이 제안을 반영하지 않기로 했습니다.',ui:'no'};store();if(settle(c))loop(c);else M.bump()}
 export function send(text,o={}){if(!text.trim()||A.busy)return;if(o.deep||A.cur&&(A.cur.prov||'claude')!==A.conf.prov)A.cur=null;/* 다른 연결로 하던 대화는 형식이 달라 이어 보내지 않는다 */let c=A.cur;if(!c){c=A.cur={id:uid(),t:text.trim().replace(/^https?:\/\/(?:www\.)?([^/\s]+)\S*\s*/,'공고 $1 ').slice(0,30),at:stamp(),msgs:[],res:{},deep:!!o.deep,eff:o.eff||'',prov:A.conf.prov};A.chats.unshift(c)}
-  const u=[{type:'text',text:screen()},...(o.imgs||[]),{type:'text',text:text.trim()}];if(o.imgs?.length)c.noimg=false;for(const t of pending(c))c.res[t.id]={content:'사용자가 결정하지 않고 다른 메시지를 보냈습니다. 반영되지 않았습니다.',ui:'no'};
+  const u=[{type:'text',text:screen()},...(o.imgs||[]),{type:'text',text:text.trim()}];if(o.imgs?.length)c.noimg=false;if(/^https?:\/\/\S+/.test(text.trim()))c.link=true;/* 링크를 읽는 대화에서는 비싼 웹 검색을 한 번으로 줄인다 */for(const t of pending(c))c.res[t.id]={content:'사용자가 결정하지 않고 다른 메시지를 보냈습니다. 반영되지 않았습니다.',ui:'no'};
   if(!settle(c,u))c.msgs.push({role:'user',content:u});c.at=stamp();A.retry=false;store();loop(c)}
 export const again=()=>{A.retry=false;A.cur&&loop(A.cur)};
 export const halt=()=>{const c=A.cur;stop();fin(c)};
