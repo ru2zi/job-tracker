@@ -1,0 +1,14 @@
+{
+  "name": "job-tracker-login",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    "OWNER": "ru2zi",
+    "APP": "https://ru2zi.github.io/job-tracker/",
+    "GH": "https://github.com",
+    "API": "https://api.github.com"
+  },
+  "durable_objects": { "bindings": [{ "name": "CONF", "class_name": "Conf" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Conf"] }]
+}
