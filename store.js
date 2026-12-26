@@ -6,6 +6,7 @@ export const AREAS=['영어','서류','인적성','논문','지원','확인','�
 export const LOGS=['메모','공부','면접 후기','시험 후기','문의'];
 export const LIBS=['시험','자기소개서','면접','시장','링크','기타'];
 export const RES=['학력','경력','연구·과제','논문','수상','자격','어학','활동','기본 사항'];
+export const HUES=['#2f6bff','#0fa58c','#f2762e','#8a5cf0','#e8467c','#12a0dc','#d39a06','#43a54a','#c84bbd','#5d6b8a'];
 const COLS=['tasks','companies','essays','exps','library','resume','logs'];
 
 const mem={};
@@ -26,7 +27,7 @@ export function norm(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.tasks)||!Array.isArray(d.companies))throw Error('이 앱에서 저장한 데이터 파일이 아닙니다.');
   const o={phases:[],rules:[],...d,v:2};
   for(const k of [...COLS,'phases','rules'])if(!Array.isArray(o[k]))o[k]=[];
-  o.companies.forEach(c=>{for(const k of['steps','exps','info'])if(!Array.isArray(c[k]))c[k]=[]});
+  o.companies.forEach(c=>{for(const k of['steps','exps','info'])if(!Array.isArray(c[k]))c[k]=[];c.color||=HUES.find(h=>!o.companies.some(x=>x.color===h))||HUES[o.companies.indexOf(c)%HUES.length]});
   o.essays.forEach(e=>{e.text??='';for(const k of['exps','vers'])if(!Array.isArray(e[k]))e[k]=[]});
   return o;
 }
