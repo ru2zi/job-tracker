@@ -1,8 +1,8 @@
 /* AI 도우미 화면 */
 import{html,useState,useEffect,useRef}from'./preact-htm.js';
-import P from'./icons.js?v=16';
-import*as M from'./store.js?v=16';
-import*as X from'./ai.js?v=16';
+import P from'./icons.js?v=17';
+import*as M from'./store.js?v=17';
+import*as X from'./ai.js?v=17';
 const{A}=X,I=({n})=>html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html:P[n]}}/>`,len=s=>[...(s||'')].length;
 export const toggle=v=>{A.open=v??!A.open;if(A.open)X.wake();M.bump()};
 /* 다른 화면의 버튼은 새 대화로 시작한다. 키가 없으면 질문을 기억해 두었다가 연결한 뒤 이어서 보낸다. */
@@ -21,7 +21,7 @@ const READ={essay:'문항',company:'회사 정보',library:'자료',resume:'이�
 function Blocks({b,done,live}){const src=new Map();b.forEach(x=>x?.citations?.forEach(c=>c.url&&/^https?:/.test(c.url)&&src.set(c.url,c.title||c.url)));let run='';const out=[];
   b.forEach(x=>{if(!x)return;if(x.type==='text'){const l=out.at(-1);l?.s!==undefined?l.s+=x.text:out.push({s:x.text})}else if(x.type==='server_tool_use'&&x.input?.query)out.push({q:x.input.query});else if(x.type==='server_tool_use'&&x.input?.url)out.push({q:x.input.url.replace(/^https?:\/\/(www\.)?/,'').slice(0,60)});else if(x.type==='tool_use'&&x.name==='read_page')x.input?.url&&out.push({q:String(x.input.url).replace(/^https?:\/\/(www\.)?/,'').slice(0,60)});else if(x.type==='tool_use'&&!live)x.name==='report_postings'?out.push({r:`공고 ${x.input?.postings?.length||0}건`,l:'정리함'}):x.name==='read_data'?out.push({r:READ[x.input?.kind]||'자료'}):out.push({t:x})});
   return html`${out.map(x=>x.s!==undefined?html`<div class="say"><${Text} s=${x.s}/></div>`:x.q?html`<p class="mute small row"><${I} n="globe"/>${x.q}</p>`:x.r?html`<p class="mute small">${x.r} ${x.l||'읽음'}</p>`:done&&done[x.t.id]===''?null:html`<${Card} key=${x.t.id} t=${x.t} state=${done?.[x.t.id]}/>`)}${src.size>0&&html`<div class="srcs small"><span class="mute">출처</span>${[...src].slice(0,8).map(([u,t])=>html`<a class="link" href=${u} target="_blank" rel="noopener noreferrer">${t.slice(0,60)}</a>`)}</div>`}`}
-const TIPS={home:['오늘 무엇부터 할까?','다음 2주 계획을 할 일로 만들어 줘','주력 경험 가운데 가장 약한 것을 골라 인터뷰해 줘','새 경험을 추가하고 싶어. 하나씩 물어봐 줘'],apply:['이 회사의 최신 채용 공고를 찾아 조건을 확인해 줘','내 경험으로 이 직무에 어떻게 지원하면 좋을까?','이 회사 면접관처럼 질문해 줘','이 회사 문항마다 쓸 경험을 겹치지 않게 정해 줘'],essays:['이 문항의 초안을 써 줘','지금 글을 첨삭해 줘','제한 글자 수에 맞게 줄여 줘','면접관 시각으로 점검해 줘','이 문항에 맞는 경험을 골라 줘'],study:['이번 주 공부 계획을 할 일로 만들어 줘','내 약한 유형으로 문제를 한 개씩 내 줘','SQL 문제를 한 개 내고 내 답을 채점해 줘'],posts:['확인 필요인 공고에서 무엇을 확인하면 될까?','지원 가능한 공고의 우선순위를 정해 줘','공고 전문을 붙여 넣을 테니 조건을 정리해 줘'],exp:['이 경험을 인터뷰해 줘','별점을 다시 매겨 줘','이 경험을 1분 답변으로 바꿔 줘','이 경험에 나올 반박 질문을 해 줘']};
+const TIPS={plan:['이 주 계획을 세워 줘','밀린 일을 정리해 줘','목표를 하나 세우고 싶어. 하나씩 물어봐 줘','남은 일이 기한 안에 될 양인지 봐 줘'],home:['오늘 무엇부터 할까?','다음 2주 계획을 할 일로 만들어 줘','주력 경험 가운데 가장 약한 것을 골라 인터뷰해 줘','새 경험을 추가하고 싶어. 하나씩 물어봐 줘'],apply:['이 회사의 최신 채용 공고를 찾아 조건을 확인해 줘','내 경험으로 이 직무에 어떻게 지원하면 좋을까?','이 회사 면접관처럼 질문해 줘','이 회사 문항마다 쓸 경험을 겹치지 않게 정해 줘'],essays:['이 문항의 초안을 써 줘','지금 글을 첨삭해 줘','제한 글자 수에 맞게 줄여 줘','면접관 시각으로 점검해 줘','이 문항에 맞는 경험을 골라 줘'],study:['이번 주 공부 계획을 할 일로 만들어 줘','내 약한 유형으로 문제를 한 개씩 내 줘','SQL 문제를 한 개 내고 내 답을 채점해 줘'],posts:['확인 필요인 공고에서 무엇을 확인하면 될까?','지원 가능한 공고의 우선순위를 정해 줘','공고 전문을 붙여 넣을 테니 조건을 정리해 줘'],exp:['이 경험을 인터뷰해 줘','별점을 다시 매겨 줘','이 경험을 1분 답변으로 바꿔 줘','이 경험에 나올 반박 질문을 해 줘']};
 const PROV=[['kentech','KENTECH AI'],['claude','Claude API']],GK=/^baze[_-]\S{10,}$/i;
 export function KeyForm({onDone}){const[k,setK]=useState(''),[w,setW]=useState(false),[e,setE]=useState(''),g=X.gw(),has=!!X.key();
   const save=async v=>{v=v.trim();if(!v||w)return;setE('');if(/^(github_pat_|gh[a-z]_)/.test(v))return setE('GitHub 토큰입니다. GitHub 동기화 칸에 넣으세요.');

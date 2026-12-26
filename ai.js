@@ -1,5 +1,5 @@
 /* AI 도우미: KENTECH AI 게이트웨이 또는 Claude API 호출, 도구, 요금 계산. 키와 대화는 이 브라우저에만 둔다. */
-import*as M from'./store.js?v=16';import{AX,TIER}from'./rate.js?v=16';
+import*as M from'./store.js?v=17';import{AX,TIER}from'./rate.js?v=17';
 const{S,ls,uid,now,stamp,num,md,change,log,STAGES,ESS,AREAS,LOGS}=M;
 /* 가격: 100만 토큰당 달러. https://platform.claude.com/docs/en/models/overview (2026-12-26 확인) */
 export const MODELS={'claude-sonnet-5-6':{n:'Sonnet 5.6',d:'기본, 빠르고 고름',i:2,o:10,c:.05},'claude-opus-5-6':{n:'Opus 5.6',d:'첨삭과 전략에',i:4,o:20,c:.05},'claude-fable-5-2':{n:'Fable 5.2',d:'가장 깊지만 비쌈',i:8,o:40,c:.025},'claude-haiku-5-5':{n:'Haiku 5.5',d:'짧은 질문에, 가장 저렴',i:.1,o:.5,c:.1,big:5}};
@@ -40,7 +40,7 @@ export const pick=id=>{stop();A.cur=A.chats.find(c=>c.id===id)||null;A.err='';M.
 export const delChat=()=>{stop();A.chats=A.chats.filter(c=>c!==A.cur);A.cur=null;store();M.bump()};
 
 /* 화면 쪽 기능. 순환 참조를 피하려고 나중에 연결한다. */
-export const hook={brief:()=>({}),receive:()=>''};
+export const hook={brief:()=>({}),receive:()=>'',plan:()=>({}),src:{}};
 const co=id=>S.D.companies.find(c=>c.id===id),es=id=>S.D.essays.find(e=>e.id===id);
 const F34={h:'소제목',cu:'Customer',co:'Company',cp:'Competitor',pd:'Product',pl:'Place',pr:'Price',pm:'Promotion',ins:'인사이트',use:'쓸 수 있는 문항',q:'꼬리 질문',chk:'쓰기 전에 확인'},SC=AX.flatMap(x=>x[2]);
 const RULES=`<역할>
@@ -126,8 +126,19 @@ ${SC.map(([k,l,d])=>`${k} ${l}: ${d.map((s,i)=>`${i+1}=${s}`).join(' / ')}`).joi
 3. 1분 답변은 결론 한 문장, 상황 한두 문장, 내 판단과 행동, 결과, 직무와의 연결 순서로 250~350자쯤 씁니다. 소리 내어 말할 문장으로 짧게 끊습니다.
 4. 끝나면 가장 약했던 질문과 다음에 연습할 것을 add_log로 제안합니다.
 </면접_연습>
+<목표와_계획>
+계획이 무너지는 가장 흔한 이유는 양이 많아서입니다. 더하기 전에 줄일 것을 먼저 찾습니다.
+1. 목표는 끝났는지 판단할 수 있는 문장으로 쓰고, 재는 법과 기한을 정합니다. 앱의 기록으로 셀 수 있으면 직접 입력보다 그 방법을 씁니다. 결과를 마음대로 할 수 없는 것(합격)은 할 수 있는 행동(제출, 연습 횟수)으로 바꿉니다.
+2. 기한에서 거꾸로 계산합니다. 시험과 접수 마감을 먼저 놓고, 그 전에 끝나야 하는 일을 앞에 둡니다. 추정 날짜는 앞당겨질 수 있으니 여유를 둡니다.
+3. 할 일은 한 번에 끝낼 수 있는 크기(30~120분)로 나누고 동사로 끝맺습니다. min에 예상 시간을 넣고 goal로 목표에 연결합니다.
+4. 한 주의 합계는 시기의 주간시간의 80%를 넘기지 않습니다. 하루에 큰일은 하나로 하고, 이미 지난 요일에는 넣지 않습니다. 넘치면 무엇을 미루거나 뺄지 먼저 말합니다.
+5. 이미 있는 할 일과 목표를 먼저 확인합니다. 있으면 update_task로 옮기고, 없는 것만 add_tasks로 한 번에 묶어 제안합니다.
+</목표와_계획>
 <주간_점검>
-끝낸 일과 밀린 일, 다가오는 시험과 접수, 주력 경험과 문항의 준비 상태를 봅니다. 마감이 고정된 것, 다른 일을 막고 있는 것, 효과가 큰 것 순으로 세 가지만 고릅니다. 시기의 주간 시간 안에서 할 수 있는 양인지 따지고, 넘치면 무엇을 미룰지도 말합니다.
+1. 계획의 이번주, 지난주, 목표의 상태를 읽고 끝낸 일과 밀린 일을 사실대로 말합니다. 다그치거나 과하게 위로하지 않습니다.
+2. 마감이 고정된 것, 다른 일을 막고 있는 것, 효과가 큰 것 순으로 세 가지만 고릅니다.
+3. 같은 종류의 일이 두 번 넘게 밀렸으면 크기, 시간대, 필요성 가운데 무엇이 문제인지 하나만 묻고, 답에 맞춰 나누거나 옮기거나 뺍니다.
+4. 다음 주에 바꿀 것은 하나만 정합니다.
 </주간_점검>
 <공고_찾기>
 - 검색으로 후보를 찾은 뒤 원문 열기 도구(web_fetch 또는 read_page)로 공고 원문을 열어 읽습니다. 회사 채용 페이지를 우선하고, 없으면 원문이 실린 다른 페이지를 엽니다. 수집을 금지한 사이트가 열리지 않으면 우회하지 않습니다.
@@ -168,21 +179,23 @@ ${SC.map(([k,l,d])=>`${k} ${l}: ${d.map((s,i)=>`${i+1}=${s}`).join(' / ')}`).joi
 </example>
 </예시>`;
 function snapshot(){const D=S.D,cut=(s,n)=>(s||'').length>n?s.slice(0,n)+'…':s||'';
-  return JSON.stringify({시기:D.phases.map(p=>({이름:p.name,from:p.from,to:p.to,목표:p.goal})),
-    할일:D.tasks.filter(t=>!t.done).map(({id,title,date,area,co,note})=>({id,title,date,area,co,note})),최근완료:D.tasks.filter(t=>t.done).slice(-8).map(t=>t.title),
+  return JSON.stringify({시기:D.phases.map(p=>({이름:p.name,from:p.from,to:p.to,목표:p.goal,주간시간:p.hours})),
+    할일:D.tasks.filter(t=>!t.done).map(({id,title,date,area,co,note,goal,min,star})=>({id,title,date,area,co,note,goal:goal||undefined,min:min||undefined,꼭끝낼일:star||undefined})),최근완료:D.tasks.filter(t=>t.done).slice(-8).map(t=>t.title),
+    계획:hook.plan(),
     회사:D.companies.map(c=>({id:c.id,name:c.name,role:c.role,stage:c.stage,rank:c.rank,open:c.open,close:c.close,est:c.est,cond:c.cond,steps:c.steps.map(s=>s.n+(s.done?' (통과)':'')+(s.date?' '+s.date:'')),exps:c.exps,정보제목:c.info.map(i=>i.title)})),
     문항:D.essays.map(e=>({id:e.id,co:e.co,q:cut(e.q,120),limit:e.limit,basis:e.basis,status:e.status,글자수:[...e.text].length,exps:e.exps})),
     경험:D.exps.map(({c34,rate:r,...e})=>({...e,쓰임:r?.t,가치:r&&+((r.j+r.p+r.u)/3).toFixed(1)||undefined,방향성:r&&(r.w+r.i)/2||undefined,'3C4P':c34?c34.h||'일부 작성':'없음',맞는문항:c34?.use})),이력:D.resume.map(({id,kind,title,org,from,to,exp,check})=>({id,kind,title,org,from,to,exp,check})),자료제목:D.library.map(l=>({id:l.id,title:l.title})),rules:D.rules,criteria:D.criteria,공부:hook.brief(),공고:D.postings.filter(p=>p.st!=='hidden').slice(0,20).map(p=>`${p.company} ${p.role} 마감 ${p.close||'미확인'}`),
     최근기록:D.logs.slice(0,15).map(l=>`${l.at} ${l.type} ${co(l.co)?.name||''} ${cut(l.text,160)}`)})}
 export function where(){const[p='home',a,b]=location.hash.replace(/^#\/?/,'').split('/');return{p,a,b}}
 function screen(){const{p,a}=where(),n=new Date();let t='';if(p==='apply'&&co(a))t=`회사 ${co(a).name} (id ${a})`;else if(p==='essays'){const e=es(a)||S.D.essays[0];if(e)t=`자기소개서 문항 id ${e.id}: ${e.q}\n현재 본문(${[...e.text].length}자):\n${e.text||'(비어 있음)'}`}else if(p==='exp'){const x=S.D.exps.find(x=>x.id===a);if(x)t=`경험 ${x.name} (id ${x.id})`}
-  return `<현재상태>\n오늘: ${now()} (${M.wd(now())}) ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}\n보고 있는 화면: ${t||{home:'홈',apply:'지원 현황',calendar:'캘린더',resume:'이력',library:'자료실',log:'활동 기록',settings:'설정'}[p]||'홈'}\n</현재상태>`}
+  return `<현재상태>\n오늘: ${now()} (${M.wd(now())}) ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}\n보고 있는 화면: ${t||{home:'홈',plan:'계획',apply:'지원 현황',calendar:'캘린더',resume:'이력',library:'자료실',log:'활동 기록',settings:'설정'}[p]||'홈'}\n</현재상태>`}
 
 const str=d=>({type:'string',description:d}),obj=(properties,required=[])=>({type:'object',properties,required});
 const TOOLS=[
  {name:'read_data',description:'앱에 저장된 전체 내용을 읽습니다. 자료 요약에 제목만 있을 때 본문이 필요하면 씁니다.',input_schema:obj({kind:{type:'string',enum:['essay','company','library','resume','experience','logs']},id:str('essay, company, library, resume, experience는 id. experience는 3C4P 전체를 돌려줍니다. logs는 회사 id로 걸러 볼 때만')},['kind'])},
- {name:'add_tasks',description:'할 일을 추가하자고 제안합니다.',input_schema:obj({tasks:{type:'array',minItems:1,maxItems:15,items:obj({title:str('할 일'),date:str('YYYY-MM-DD 또는 빈 문자열'),area:{type:'string',enum:AREAS},co:str('회사 id 또는 빈 문자열'),note:str('메모')},['title','date','area'])}},['tasks'])},
- {name:'update_task',description:'할 일의 제목, 날짜, 메모, 완료 여부를 바꾸자고 제안합니다.',input_schema:obj({id:str('할 일 id'),title:str(''),date:str('YYYY-MM-DD'),note:str(''),done:{type:'boolean'}},['id'])},
+ {name:'add_tasks',description:'할 일을 추가하자고 제안합니다.',input_schema:obj({tasks:{type:'array',minItems:1,maxItems:15,items:obj({title:str('할 일'),date:str('YYYY-MM-DD 또는 빈 문자열'),area:{type:'string',enum:AREAS},co:str('회사 id 또는 빈 문자열'),note:str('메모'),goal:str('이어지는 목표 id'),min:{type:'integer',description:'예상 시간(분)'}},['title','date','area'])}},['tasks'])},
+ {name:'update_task',description:'할 일의 제목, 날짜, 메모, 완료 여부를 바꾸자고 제안합니다.',input_schema:obj({id:str('할 일 id'),title:str(''),date:str('YYYY-MM-DD'),note:str(''),done:{type:'boolean'},goal:str('이어지는 목표 id'),min:{type:'integer',description:'예상 시간(분)'}},['id'])},
+ {name:'save_goal',description:'목표를 새로 만들거나(id 없음) 기존 목표를 바꾸자고 제안합니다. 바꿀 값만 넣습니다.',input_schema:obj({id:str('기존 목표 id'),title:str('끝났는지 판단할 수 있는 문장'),src:{type:'string',enum:['tasks','habit','mockw','apply','essays','gsat','skct','code','manual'],description:'재는 법. tasks 연결한 할 일, habit 매주 반복을 직접 체크, mockw 매주 모의고사 횟수, apply 지원서를 낸 회사 수, essays 완료한 문항 수, gsat과 skct 최고 점수(맞은 문항), code 혼자 해결한 코딩 문제 수, manual 직접 입력'},target:{type:'integer',description:'목표 수치. habit과 mockw는 주 몇 회. tasks는 비움'},unit:str('manual의 단위'),area:{type:'string',enum:AREAS},from:str('시작 YYYY-MM-DD'),due:str('기한 YYYY-MM-DD'),why:str('이유나 메모'),tasks:{type:'array',items:{type:'string'},maxItems:30,description:'이 목표에 연결할 기존 할 일 id'}})},
  {name:'save_company',description:'회사를 새로 등록하거나(id 없음) 기존 회사의 값을 바꾸자고 제안합니다. 바꿀 값만 넣습니다.',input_schema:obj({id:str('기존 회사 id'),name:str(''),role:str('직무'),stage:{type:'string',enum:STAGES.map(s=>s[0])},open:str('접수 시작 YYYY-MM-DD'),close:str('접수 마감 YYYY-MM-DD'),confirmed:{type:'boolean',description:'공고에서 날짜를 확인했으면 true'},cond:str('지원 조건'),url:str('공고 주소'),memo:str(''),steps:{type:'array',items:{type:'string'},description:'새 회사의 전형 단계'}})},
  {name:'add_company_info',description:'회사에 대해 확인한 정보를 출처와 함께 저장하자고 제안합니다.',input_schema:obj({co:str('회사 id'),title:str(''),body:str(''),url:str('출처 주소')},['co','title','body'])},
  {name:'save_essay',description:'문항을 추가하거나(id 없음, q 필요) 기존 문항의 본문을 바꾸자고 제안합니다. 이전 본문은 버전으로 남습니다.',input_schema:obj({id:str('기존 문항 id'),co:str('회사 id 또는 빈 문자열'),q:str('새 문항의 질문'),limit:{type:'integer'},text:str('본문 전체'),reason:str('무엇을 왜 바꿨는지 한 문장')})},
@@ -208,8 +221,10 @@ async function page(c,u){const bad=content=>({content,is_error:true});if(!/^http
 const opened=c=>c.msgs.flatMap((m,i)=>m.role!=='assistant'?[]:m.content.flatMap(b=>b.type==='web_fetch_tool_result'&&b.content?.type==='web_fetch_result'?[b.content.url]:b.type==='tool_use'&&b.name==='read_page'&&c.msgs[i+1]?.content.some(r=>r.tool_use_id===b.id&&!r.is_error)?[b.input.url]:[]));
 const dateOK=s=>s===undefined||s===''||(/^\d{4}-\d\d-\d\d$/.test(s)&&M.day(num(s))===s);
 /* 사용자에게 묻기 전에 형식과 id를 확인한다. 문제가 있으면 오류 문구를 돌려준다. */
-function check(n,i){const need=(x,l)=>x?'':`${l}을(를) 찾을 수 없습니다. 자료의 id를 확인하세요.`,ds=[i.date,i.open,i.close,...(i.tasks||[]).map(t=>t.date)];if(ds.some(d=>!dateOK(d)))return'날짜는 실제로 있는 YYYY-MM-DD여야 합니다.';
+function check(n,i){const need=(x,l)=>x?'':`${l}을(를) 찾을 수 없습니다. 자료의 id를 확인하세요.`,ds=[i.date,i.open,i.close,i.from,i.due,...(i.tasks||[]).map(t=>t.date)];if(ds.some(d=>!dateOK(d)))return'날짜는 실제로 있는 YYYY-MM-DD여야 합니다.';
   for(const c of[i.co,...(i.tasks||[]).map(t=>t.co)])if(c&&!co(c))return need(0,`회사 ${c}`);
+  if(n==='save_goal'){const g=i.id&&S.D.goals.find(x=>x.id===i.id);if(i.id&&!g)return need(0,'목표');const v={...g,...i};if(!v.title?.trim())return'title이 필요합니다.';if(!hook.src[v.src])return'src가 필요합니다.';if(v.src!=='tasks'&&!(Number.isInteger(v.target)&&v.target>0))return'target은 1 이상의 정수여야 합니다.';if(v.src==='habit'&&v.target>7)return'매주 반복은 주 7회까지입니다.';if(v.from&&v.due&&v.from>v.due)return'기한이 시작보다 빠릅니다.';const b=(i.tasks||[]).find(k=>!S.D.tasks.some(t=>t.id===k));return b?need(0,`할 일 ${b}`):''}
+  for(const k of[i.goal,...(n==='add_tasks'?i.tasks||[]:[]).map(t=>t.goal)])if(k&&!S.D.goals.some(g=>g.id===k))return need(0,`목표 ${k}`);
   if(n==='add_tasks')return i.tasks?.length?'':'추가할 할 일이 없습니다.';if(n==='update_task')return need(S.D.tasks.some(t=>t.id===i.id),'할 일');
   if(n==='save_company')return i.id?need(co(i.id),'회사'):i.name?'':'새 회사는 name이 필요합니다.';if(n==='add_company_info')return i.co?'':'회사 id가 필요합니다.';
   if(n==='save_essay')return i.id?es(i.id)?i.text||i.limit?'':'text가 필요합니다.':need(0,'문항'):i.q?'':'새 문항은 q가 필요합니다.';
@@ -222,9 +237,10 @@ function check(n,i){const need=(x,l)=>x?'':`${l}을(를) 찾을 수 없습니다
 function read({kind,id}){const D=S.D,f=k=>D[k].find(x=>x.id===id);if(kind==='logs')return D.logs.filter(l=>!id||l.co===id).slice(0,60);if(kind==='essay'){const e=f('essays');return e&&{...e,vers:e.vers.slice(-3)}}if(kind==='resume'){const{no,...r}=f('resume')||{};return r.id?r:undefined/* 발급 번호는 보내지 않는다 */}return f({company:'companies',library:'library',experience:'exps'}[kind])}
 const pickv=(o,ks)=>Object.fromEntries(ks.filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
 /* 화면에 보일 제안 내용 */
-export function describe(n,i){const L=(o,m)=>Object.entries(m).filter(([k])=>o[k]!==undefined&&o[k]!=='').map(([k,l])=>[l,/^\d{4}-/.test(o[k])?md(o[k]):String(o[k])]);
-  if(n==='add_tasks')return{t:`할 일 ${i.tasks.length}개 추가`,rows:i.tasks.map(t=>[t.date?md(t.date):'날짜 없음',t.title+(t.note?` (${t.note})`:'')])};
-  if(n==='update_task'){const t=S.D.tasks.find(x=>x.id===i.id);return{t:`할 일 수정: ${t?.title||''}`,rows:[...L(i,{title:'제목',date:'날짜',note:'메모'}),...(i.done!==undefined?[['완료',i.done?'예':'아니요']]:[])]}}
+export function describe(n,i){const gn=k=>S.D.goals.find(g=>g.id===k)?.title||'';const L=(o,m)=>Object.entries(m).filter(([k])=>o[k]!==undefined&&o[k]!=='').map(([k,l])=>[l,/^\d{4}-/.test(o[k])?md(o[k]):String(o[k])]);
+  if(n==='add_tasks')return{t:`할 일 ${i.tasks.length}개 추가`,rows:i.tasks.map(t=>[t.date?md(t.date):'날짜 없음',t.title+(t.min?`, ${t.min}분`:'')+(t.note?` (${t.note})`:'')+(t.goal?`\n${gn(t.goal)}`:'')])};
+  if(n==='save_goal'){const g=S.D.goals.find(x=>x.id===i.id)||{};return{t:i.id?`목표 수정: ${g.title}`:`목표 추가: ${i.title}`,rows:[...[['title','목표'],['src','재는 법',v=>hook.src[v]?.[0]],['target','목표 수치'],['from','시작',md],['due','기한',md],['why','이유']].filter(([k])=>i[k]!==undefined&&i[k]!==''&&i[k]!==g[k]&&!(k==='title'&&!i.id)).map(([k,l,f=String])=>[l,f(i[k]),g[k]?f(g[k]):'']),...(i.tasks?.length?[['할 일',i.tasks.map(k=>S.D.tasks.find(t=>t.id===k)?.title).join('\n')]]:[])]}}
+  if(n==='update_task'){const t=S.D.tasks.find(x=>x.id===i.id);return{t:`할 일 수정: ${t?.title||''}`,rows:[...L(i,{title:'제목',note:'메모'}),...(i.date!==undefined&&i.date!==t?.date?[['날짜',i.date?md(i.date):'(비움)',t?.date?md(t.date):'']]:[]),...(i.min?[['예상 시간',`${i.min}분`]]:[]),...(i.goal!==undefined&&i.goal!==(t?.goal||'')?[['목표',gn(i.goal)||'(없음)',gn(t?.goal)]]:[]),...(i.done!==undefined?[['완료',i.done?'예':'아니요']]:[])]}}
   if(n==='save_company')return{t:i.id?`${co(i.id)?.name||'회사'} 정보 수정`:`회사 등록: ${i.name}`,rows:[...L(i,{role:'직무',stage:'상태',open:'접수 시작',close:'접수 마감',cond:'조건',url:'공고',memo:'메모'}),...(i.steps?.length?[['전형',i.steps.join(', ')]]:[]),...(i.confirmed?[['날짜','공고에서 확인함']]:[])]};
   if(n==='add_company_info')return{t:`${co(i.co)?.name||''} 정보 저장: ${i.title}`,rows:[['내용',i.body],...(i.url?[['출처',i.url]]:[])]};
   if(n==='save_essay'){const e=es(i.id);return{t:e?`본문 바꾸기: ${e.q.slice(0,34)}`:`문항 추가: ${(i.q||'').slice(0,40)}`,why:i.reason,old:e?.text,text:i.text,limit:i.limit||e?.limit,rows:[]}}
@@ -238,8 +254,9 @@ export function describe(n,i){const L=(o,m)=>Object.entries(m).filter(([k])=>o[k
   if(n==='add_log')return{t:'기록 남기기',rows:[[i.type,i.text]]};return{t:n,rows:[]}}
 function run(n,i){const rec=(t,c='')=>log('도우미',t,c,{auto:true}),safe=u=>/^https?:\/\//.test(u||'')?u:'';
   change(D=>{
-    if(n==='add_tasks'){i.tasks.forEach(t=>D.tasks.push({id:uid(),title:t.title,date:t.date||'',area:t.area||'기타',co:t.co||'',note:t.note||'',done:false}));rec(`할 일 ${i.tasks.length}개 추가`)}
-    else if(n==='update_task'){const t=D.tasks.find(x=>x.id===i.id);Object.assign(t,pickv(i,['title','date','note','done']));rec(`할 일 수정: ${t.title}`,t.co)}
+    if(n==='add_tasks'){i.tasks.forEach(t=>D.tasks.push({id:uid(),title:t.title,date:t.date||'',area:t.area||'기타',co:t.co||'',note:t.note||'',goal:t.goal||'',min:t.min>0?t.min:'',done:false}));rec(`할 일 ${i.tasks.length}개 추가`)}
+    else if(n==='update_task'){const t=D.tasks.find(x=>x.id===i.id);const d0=t.done;Object.assign(t,pickv(i,['title','date','note','done','goal','min']));if(t.done!==d0)t.doneAt=t.done?stamp():'';rec(`할 일 수정: ${t.title}`,t.co)}
+    else if(n==='save_goal'){let g=D.goals.find(x=>x.id===i.id);const v=pickv(i,['title','src','target','unit','area','from','due','why']);if(g)Object.assign(g,v,{rev:(g.rev||0)+1});else{g={id:uid(),target:'',unit:'',area:'기타',from:now(),due:'',why:'',hits:[],cur:0,...v};D.goals.push(g);i.id=g.id}for(const k of i.tasks||[])D.tasks.find(t=>t.id===k).goal=g.id;rec(`목표 ${v.title&&!g.rev?'추가':'수정'}: ${g.title}`)}
     else if(n==='save_company'){let c=co(i.id);const v=pickv(i,['name','role','stage','open','close','cond','memo']);if(i.url!==undefined)v.url=safe(i.url);if(i.confirmed!==undefined)v.est=!i.confirmed;if(c)Object.assign(c,v);else{c={id:uid(),role:'',stage:'검토',open:'',close:'',cond:'',memo:'',url:'',est:!i.confirmed&&!!i.close,rank:D.companies.length+1,color:M.HUES.find(h=>!D.companies.some(x=>x.color===h))||M.HUES[D.companies.length%M.HUES.length],steps:(i.steps?.length?i.steps:['서류']).map(n=>({n,done:false})),exps:[],info:[],...v};D.companies.push(c);i.id=c.id}rec(`${c.name} 정보 ${v.name?'등록':'수정'}`,c.id)}
     else if(n==='add_company_info'){co(i.co).info.unshift({id:uid(),title:i.title,body:i.body,url:safe(i.url),at:now()});rec(`정보 저장: ${i.title}`,i.co)}
     else if(n==='save_essay'){let e=es(i.id);if(!e){e={id:uid(),co:i.co||'',q:i.q,limit:i.limit||'',text:'',status:'시작 전',exps:[...(co(i.co)?.exps||[])],vers:[]};D.essays.push(e);i.id=e.id}if(i.limit)e.limit=i.limit;if(i.text){if(e.text.trim()&&e.vers.at(-1)?.text!==e.text)e.vers.push({id:uid(),at:stamp(),text:e.text,why:'도우미가 고치기 전'});e.text=i.text;if(e.status==='시작 전')e.status='초안'}rec(`문항 ${i.text?'본문 저장':'추가'}: ${e.q.slice(0,34)}`,e.co)}
