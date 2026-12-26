@@ -1,7 +1,7 @@
 import{html,render,useState,useEffect,useRef,useMemo}from'./preact-htm.js';
-import P from'./icons.js?v=8';
-import{Assistant,AiSettings,toggle as aiToggle,ask}from'./assistant.js?v=8';import{A,hook}from'./ai.js?v=8';import{Study,Posts,Timer,due,brief,receive}from'./more.js?v=8';import{judge,blank}from'./fit.js?v=8';
-import*as M from'./store.js?v=8';
+import P from'./icons.js?v=9';
+import{Assistant,AiSettings,toggle as aiToggle,ask}from'./assistant.js?v=9';import{A,hook}from'./ai.js?v=9';import{Study,Posts,Timer,due,brief,receive}from'./more.js?v=9';import{judge,blank}from'./fit.js?v=9';
+import*as M from'./store.js?v=9';
 const{S,STAGES,ESS,AREAS,LOGS,LIBS,RES,uid,now,num,gap,md,left,change,toast,log,stamp,touch}=M;
 const go=h=>{location.hash=h},cls=(...a)=>a.filter(Boolean).join(' ');
 const I=({n})=>html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html:P[n]}}/>`;
@@ -136,7 +136,7 @@ function Exps({id,tab}){const D=S.D,T=tab==='3c4p'?'3c4p':'base',x=D.exps.find(e
 /* 이력: 지원서 칸마다 하나씩 복사한다 */
 const LAB={학력:['과정·전공','학교','학점','증명서 번호','입학','졸업'],경력:['직위','회사','구분','증명서 번호','입사','퇴사'],'연구·과제':['과제명','기관','역할','과제 번호','시작','종료'],논문:['제목','학술지·학회','저자 구분','DOI','게재일','종료'],수상:['대회명','수여 기관','상격','상장 번호','수상일','종료'],자격:['자격명','발급 기관','등급','자격 번호','취득일','만료'],어학:['시험','주관','점수·등급','성적 번호','응시일','종료'],교육:['과정명','교육 기관','이수 시간','수료 번호','시작','종료'],프로젝트:['이름','소속','결과','번호','시작','종료'],활동:['단체','소속','역할','번호','시작','종료'],'기본 사항':['항목','기관','내용','번호','시작','종료']};
 const DF=[['.','2023.07.14'],['-','2023-07-14'],['','20230714']],dt=(v,f)=>(v||'').replace(/\d{4}\.\d{2}(\.\d{2})?/g,m=>m.split('.').join(f));
-const pairs=(r,f)=>{const l=LAB[r.kind]||LAB.활동;return[[l[0],r.title],[l[1],r.org],[l[2],r.grade],[l[3],r.no],[l[4],dt(r.from,f)],[l[5],dt(r.to,f)],['만료일',r.exp?dt(r.exp.replace(/-/g,'.'),f):''],...(r.ex||'').split('\n').filter(x=>x.trim()).map(x=>{const i=x.indexOf(':');return i<1||/^https?$/.test(x.slice(0,i).trim())?['기타',x.trim()]:[x.slice(0,i).trim(),dt(x.slice(i+1).trim(),f)]}),['설명',r.desc]].filter(x=>x[1])};
+const pairs=(r,f)=>{const l=LAB[r.kind]||LAB.활동;return[[l[0],r.title],[l[1],r.org],[l[2],r.grade],[l[3],r.no],[r.kind==='논문'&&r.to?'학회 시작':l[4],dt(r.from,f)],[r.kind==='논문'&&r.to?'학회 종료':l[5],dt(r.to,f)],['만료일',r.exp?dt(r.exp.replace(/-/g,'.'),f):''],...(r.ex||'').split('\n').filter(x=>x.trim()).map(x=>{const i=x.indexOf(':');return i<1||/^https?$/.test(x.slice(0,i).trim())?['기타',x.trim()]:[x.slice(0,i).trim(),dt(x.slice(i+1).trim(),f)]}),['설명',r.desc]].filter(x=>x[1])};
 const cell=s=>String(s||'').replace(/[\t\n]+/g,' ');
 const editRes=(r,kind)=>open(html`<${Form} title=${r?'이력 수정':'이력 추가'} init=${r?{...r}:{kind:kind||'경력',title:'',org:'',grade:'',no:'',from:'',to:'',desc:'',ex:'',exp:'',url:'',check:''}} fields=${[{k:'kind',l:'구분',of:RES,half:1},{k:'title',l:'이름',req:true,half:1},{k:'org',l:'기관',half:1},{k:'grade',l:'등급, 점수, 역할',half:1},{k:'no',l:'발급 번호',half:1},{k:'exp',l:'만료일',t:'date',half:1},{k:'from',l:'시작 또는 취득',ph:'2025.08.25',half:1},{k:'to',l:'끝',ph:'2027.08 예정',half:1},{k:'ex',l:'추가 항목 (한 줄에 하나씩, 이름: 값)',t:'area',rows:3,ph:'팀명: 가나다'},{k:'desc',l:'설명',t:'area',rows:2},{k:'url',l:'증빙 또는 원문 주소',t:'url'},{k:'check',l:'제출 전에 확인할 것'}]} save=${v=>change(D=>{r?Object.assign(r,v,{rev:(r.rev||0)+1}):D.resume.push({...v,id:uid(),rev:1})},{rec:['이력',`${v.title} ${r?'수정':'추가'}`]})} del=${r&&(()=>rm('resume',r,r.title))}/>`);
 function Resume({mini}){const D=S.D,[f,setF]=useState(()=>M.ls.get('jt-df')??'.'),[k,setK]=useState(''),[q,setQ]=useState(''),[hit,setHit]=useState('');
