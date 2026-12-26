@@ -44,7 +44,7 @@ export const S={D:null,meta:{},sync:{state:'off',msg:''},toast:null,ver:0,saved:
 const subs=new Set();export const sub=f=>{subs.add(f);return()=>subs.delete(f)};export const bump=()=>{S.ver++;subs.forEach(f=>f(S.ver))};
 export function load(){try{S.meta=JSON.parse(ls.get(K+'-sync')||'{}')}catch{}const t=ls.get(K);if(t)try{S.D=norm(JSON.parse(t))}catch{S.D=null}}
 let st;export function flush(){clearTimeout(st);if(S.D){S.saved=ls.set(K,JSON.stringify(S.D));ls.set(K+'-sync',JSON.stringify(S.meta))}}
-let auto;export function touch(){S.meta.dirty=true;S.edit=(S.edit||0)+1;clearTimeout(st);st=setTimeout(flush,250);if(S.meta.repo&&tok()){clearTimeout(auto);auto=setTimeout(()=>sync(),30000);if(S.sync.state==='ok')S.sync={state:'wait',msg:'올릴 내용 있음'}}bump()}
+let auto;export function touch(){S.meta.dirty=true;S.D.at=stamp();S.edit=(S.edit||0)+1;clearTimeout(st);st=setTimeout(flush,250);if(S.meta.repo&&tok()){clearTimeout(auto);auto=setTimeout(()=>sync(),30000);if(S.sync.state==='ok')S.sync={state:'wait',msg:'올릴 내용 있음'}}bump()}
 let tt;export function toast(msg,undo){S.toast={msg,undo};clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;bump()},6000);bump()}
 export const log=(type,text,co='',extra={})=>S.D.logs.unshift({id:uid(),at:stamp(),type,text,co,...extra});
 /* 되돌릴 수 있는 변경 */
@@ -70,12 +70,15 @@ export async function sync(force){
     const push=async()=>{S.D||=norm({tasks:[],companies:[]});const e=S.edit,m=(S.D.logs[0]?.text||'업데이트').slice(0,70);const x=await gh(R+'/contents/data.json',{method:'PUT',body:JSON.stringify({message:m,content:b64(JSON.stringify(S.D,null,1)),...(r?{sha:r.sha}:{})})});done(x.content.sha,S.edit===e)};
     if(!r||force==='push')await push();
     else if(force==='pull'||!S.D)pull();
-    else if(force==='merge'){merge(S.D,norm(JSON.parse(u64(r.content))));await push()}
+    else if(force==='merge'||!S.meta.sha){/* 처음 연결할 때와 합치기를 골랐을 때: 더 최근에 고친 쪽을 기준으로 합친다 */const b=norm(JSON.parse(u64(r.content)));if(!force&&(b.at||'')>(S.D.at||'')){merge(b,S.D);S.D=b}else merge(S.D,b);await push()}
     else if(r.sha===S.meta.sha)S.meta.dirty?await push():done(r.sha);
     else if(S.meta.sha&&!S.meta.dirty)pull();
     else say('conflict','이 기기와 저장소의 내용이 다릅니다');
   }catch(e){say('error',e.message)}finally{busy=false}
 }
+export const owner=/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'';
+export const home=owner?owner+'/job-tracker-data':'';
+export const tokenURL=r=>`https://github.com/settings/personal-access-tokens/new?name=job-tracker&description=${encodeURIComponent('취업 준비 관리 동기화')}&target_name=${encodeURIComponent((r||'').split('/')[0])}&expires_in=180&contents=write`;
 export const connect=(repo,t,keep)=>{if(repo!==S.meta.repo)S.meta={repo,dirty:!!S.D};if(t||keep!==!!ls.get(K+'-tok'))setTok(t||tok(),keep);ls.set(K+'-sync',JSON.stringify(S.meta));return sync()};
 export const disconnect=()=>{setTok(null,false);ls.set(K+'-tok',null);S.meta={dirty:true};ls.set(K+'-sync',JSON.stringify(S.meta));say('off')};
 
