@@ -1,10 +1,10 @@
 /* 공부 관리와 공고 화면 */
 import{html,useState,useEffect,useRef}from'./preact-htm.js';
-import*as M from'./store.js?v=11';
-import*as F from'./fit.js?v=11';
-import{A,key,send,setConf}from'./ai.js?v=11';
-import{ask}from'./assistant.js?v=11';
-import{I,Seg,Tabs,Form,Dialog,Opts,Mono,open,shut,go,cls,rm}from'./app.js?v=11';
+import*as M from'./store.js?v=12';
+import*as F from'./fit.js?v=12';
+import{A,key,send,setConf}from'./ai.js?v=12';
+import{ask}from'./assistant.js?v=12';
+import{I,Seg,Tabs,Form,Dialog,Opts,Mono,open,shut,go,cls,rm}from'./app.js?v=12';import{phone}from'./app.js?v=12';
 const{S,uid,now,num,gap,md,change,log,toast}=M;
 export const TESTS={GSAT:[['응용수리',2],['자료해석',18],['명제',3],['조건추리',11],['도형추리',3],['도식추리',4],['단어유추',2],['논리추론',7]],SKCT:[['언어이해',20],['자료해석',20],['창의수리',20],['언어추리',20],['수열추리',20]]};
 const RES=['혼자 해결','힌트 보고 해결','못 풀었음'],WHY=['몰랐다','늦었다','실수했다'],STEP=[1,3,7,21],TOP=['구현','문자열','정렬·탐색','해시','스택·큐','DFS·BFS','DP','그리디','SQL 조회','SQL 집계','SQL 조인','기타'];
@@ -79,8 +79,8 @@ function Post({p,c}){const j=F.judge(p,c),m=F.mate(p,S.D.companies);return html`
   <div class="row wrap" style="margin-top:8px">${p.st!=='added'?html`<button class="btn ${j.v==='ok'?'main':''}" onClick=${()=>add(p)}>${m?`${m.name}에 날짜 반영`:'지원 현황에 추가'}</button>`:html`<span class="ok small">지원 현황에 있음</span>`}${/^https?:/.test(p.url)&&html`<a class="btn" style="text-decoration:none" href=${p.url} target="_blank" rel="noopener noreferrer">원문 보기<${I} n="external-link"/></a>`}${p.st==='hidden'?html`<button class="btn bare" onClick=${()=>change(()=>{p.st='new'})}>다시 보기</button>`:p.st!=='added'&&html`<button class="btn bare" onClick=${()=>change(()=>{p.st='hidden'},{msg:'공고를 숨겼습니다'})}><${I} n="eye-off"/>숨기기</button>`}<span class="grow"></span><span class="mute small">${md(p.at)} 확인</span></div></article>`}
 const CHK={found:'공고 있음',none:'새 공고 없음',fail:'페이지를 읽지 못함'};
 export function Posts(){const D=S.D,W=watch(),due=W.filter(x=>x.next<=now()).map(x=>x.c),c={...F.blank(),...D.criteria},[t,setT]=useState(''),g={ok:[],ask:[],no:[],hidden:[]};D.postings.forEach(p=>g[p.st==='hidden'?'hidden':F.judge(p,c).v].push(p));const cur=t||(g.ok.length||!g.ask.length?'ok':'ask');Object.values(g).forEach(a=>a.sort((x,y)=>(x.close||'9')<(y.close||'9')?-1:1));
-  return html`<div class="page"><div class="head"><div><h1>공고</h1><p>${D.searched?`${md(D.searched)} ${D.searched.slice(11)}에 확인했습니다.`:'아직 찾아보지 않았습니다.'} 읽은 내용을 내 기준과 비교해 나눕니다.</p></div><button class="btn" onClick=${()=>editPost()}><${I} n="plus"/>직접 추가</button><button class="btn" disabled=${!!A.busy} onClick=${()=>find('wide')}>새 회사 찾기</button><button class="btn main" disabled=${!!A.busy||!W.length} onClick=${()=>find((due.length?due:W.map(x=>x.c)).slice(0,5))}><${I} n="radar"/>${due.length?`내 회사 공고 확인 (${Math.min(due.length,5)}곳)`:'내 회사 공고 다시 확인'}</button></div>
-  <section class="crit"><div class="row between"><h2>내 기준</h2><button class="btn bare" onClick=${editCrit}><${I} n="pen-line"/>고치기</button></div><dl>${[['지원',`${c.career}, ${c.degree}${c.grad?`, ${c.grad.slice(0,4)}년 ${+c.grad.slice(5)}월 졸업 예정`:', 졸업 시기를 넣어 주세요'}`],['입사 가능일',c.start?md(c.start):'정해지지 않음'],['관심 직무',lines(c.roles)||'넣어 주세요'],['제외',lines(c.exclude)||'없음']].map(([a,b])=>html`<dt>${a}</dt><dd>${b}</dd>`)}</dl></section>
+  return html`<div class="page"><div class="head poh"><div><h1>공고</h1><p>${D.searched?`${md(D.searched)} ${D.searched.slice(11)}에 확인했습니다.`:'아직 찾아보지 않았습니다.'} 읽은 내용을 내 기준과 비교해 나눕니다.</p></div><button class="btn" onClick=${()=>editPost()}><${I} n="plus"/>직접 추가</button><button class="btn" disabled=${!!A.busy} onClick=${()=>find('wide')}>새 회사 찾기</button><button class="btn main" disabled=${!!A.busy||!W.length} onClick=${()=>find((due.length?due:W.map(x=>x.c)).slice(0,5))}><${I} n="radar"/>${due.length?`내 회사 공고 확인 (${Math.min(due.length,5)}곳)`:'내 회사 공고 다시 확인'}</button></div>
+  <details class="crit" open=${!phone()}><summary><h2>내 기준</h2><span class="mute cut">${c.career}, ${c.degree}${c.grad?`, ${c.grad.replace('-','.')} 졸업`:''}</span><button class="btn bare" onClick=${e=>{e.preventDefault();editCrit()}}><${I} n="pen-line"/>고치기</button></summary><dl>${[['지원',`${c.career}, ${c.degree}${c.grad?`, ${c.grad.slice(0,4)}년 ${+c.grad.slice(5)}월 졸업 예정`:', 졸업 시기를 넣어 주세요'}`],['입사 가능일',c.start?md(c.start):'정해지지 않음'],['관심 직무',lines(c.roles)||'넣어 주세요'],['제외',lines(c.exclude)||'없음']].map(([a,b])=>html`<dt>${a}</dt><dd>${b}</dd>`)}</dl></details>
   <details class="wat"><summary><b>회사별 확인 상태</b> <span class="mute">${due.length?`${due.length}곳을 확인할 때가 됐습니다`:W.length?`다음 확인은 ${md(W[0].next)}입니다`:'확인할 회사가 없습니다'}</span></summary><p class="mute small">접수가 가까우면 3일, 두 달 안이면 7일, 그보다 멀면 21일마다 확인합니다. 마감일이 확정된 공고는 14일마다 봅니다. 한 번에 5곳씩 확인합니다.</p>
   ${W.map(({c,next})=>html`<div class="wr"><span>${c.name}</span><span class=${c.chk?.r==='fail'?'seal small':'mute small'}>${c.chk?.at?`${md(c.chk.at)} ${CHK[c.chk.r]}`:'아직 확인하지 않음'}</span><span class="small num">${next<=now()?'지금':md(next)}</span></div>`)}
   <label class="row" style="margin-top:12px"><input type="checkbox" class="ck sq" checked=${A.conf.auto} onChange=${()=>setConf({auto:!A.conf.auto})}/>앱을 열 때 하루 한 번, 때가 된 회사만 자동으로 확인 (크레딧 사용)</label></details>
