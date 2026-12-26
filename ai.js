@@ -1,5 +1,5 @@
 /* AI 도우미: KENTECH AI 게이트웨이 또는 Claude API 호출, 도구, 요금 계산. 키와 대화는 이 브라우저에만 둔다. */
-import*as M from'./store.js?v=9';
+import*as M from'./store.js?v=10';
 const{S,ls,uid,now,stamp,num,md,change,log,STAGES,ESS,AREAS,LOGS}=M;
 /* 가격: 100만 토큰당 달러. https://platform.claude.com/docs/en/models/overview (2026-12-26 확인) */
 export const MODELS={'claude-sonnet-5-6':{n:'Sonnet 5.6',d:'빠르고 저렴함',i:2,o:10},'claude-opus-5-6':{n:'Opus 5.6',d:'어려운 첨삭과 전략에',i:4,o:20}};
@@ -7,7 +7,7 @@ const KEY='jt-ai-key',CONF='jt-ai-conf',CH='jt-ai-chats',USE='jt-ai-use';
 const J=(k,d)=>{try{return JSON.parse(ls.get(k))??d}catch{return d}};
 /* 연결 방식. kentech: KENTECH AI(Mindlogic) 게이트웨이, claude: 본인의 Claude API 계정 */
 const GW='https://factchat-cloud.mindlogic.ai/v1/gateway',GKEY='jt-gw-key',GUSE='jt-gw-use',GMOD='jt-gw-models';
-export const A={open:false,chats:J(CH,[]),cur:null,busy:'',err:'',live:null,credit:null,models:J(GMOD,null),conf:{prov:ls.get(KEY)?'claude':'kentech',model:'claude-sonnet-5-6',gm:'',limit:5,web:true,...J(CONF,{})}};
+export const A={open:false,chats:J(CH,[]),cur:null,busy:'',err:'',live:null,credit:null,models:J(GMOD,null),conf:{prov:ls.get(KEY)?'claude':'kentech',model:'claude-sonnet-5-6',gm:'',limit:5,web:true,auto:false,...J(CONF,{})}};
 A.cur=A.chats[0]||null;
 export const gw=()=>A.conf.prov==='kentech';
 const pk=()=>gw()?GKEY:KEY;
@@ -63,6 +63,7 @@ const RULES=`당신은 한국 신입 채용을 준비하는 사용자의 취업 
 - 검색으로 후보를 찾은 뒤 원문 열기 도구(web_fetch 또는 read_page)로 공고 원문을 열어 읽습니다. 회사 채용 페이지를 우선하고, 없으면 원문이 실린 다른 페이지를 엽니다. 수집을 금지한 사이트가 열리지 않으면 우회하지 않습니다.
 - 원문에 적힌 것만 report_postings에 넣습니다. 추측하거나 지난해 공고로 채우지 않습니다. 모르는 값은 비워 둡니다. 접수가 끝난 공고는 넣지 않습니다.
 - 한 공고에 여러 직무가 있으면 criteria의 관심 직무와 겹치는 직무만 직무별로 나눠 넣습니다.
+- 확인하라고 받은 회사는 결과가 없어도 checked에 모두 넣습니다. 그 회사의 채용 페이지나 공고 원문을 실제로 읽었을 때만 none이나 found로 적고, 아니면 fail로 적습니다. 회사마다 검색 한두 번, 페이지 한두 개로 끝냅니다.
 - 판정은 앱이 합니다. 결과를 받은 뒤 새 공고, 확인이 필요한 점, 아직 공고가 없는 회사를 짧게 전합니다. 마지막에 확인하지 못한 회사가 있으면 밝힙니다.
 
 공부
@@ -90,7 +91,7 @@ const TOOLS=[
  {name:'add_company_info',description:'회사에 대해 확인한 정보를 출처와 함께 저장하자고 제안합니다.',input_schema:obj({co:str('회사 id'),title:str(''),body:str(''),url:str('출처 주소')},['co','title','body'])},
  {name:'save_essay',description:'문항을 추가하거나(id 없음, q 필요) 기존 문항의 본문을 바꾸자고 제안합니다. 이전 본문은 버전으로 남습니다.',input_schema:obj({id:str('기존 문항 id'),co:str('회사 id 또는 빈 문자열'),q:str('새 문항의 질문'),limit:{type:'integer'},text:str('본문 전체'),reason:str('무엇을 왜 바꿨는지 한 문장')})},
  {name:'update_experience',description:'사용자가 알려 준 사실로 경험 카드를 고치자고 제안합니다. 바꿀 값만 넣습니다.',input_schema:obj({id:str('경험 id'),when:str(''),role:str(''),problem:str(''),did:str(''),result:str(''),gap:str('아직 남은 빈칸. 없으면 빈 문자열')},['id'])},
- {name:'report_postings',description:'원문을 열어 읽은 채용 공고를 앱에 저장합니다. 앱이 사용자의 기준으로 판정한 결과를 돌려줍니다. 공고를 찾으면 말로만 전하지 말고 반드시 이 도구를 씁니다.',input_schema:obj({postings:{type:'array',maxItems:25,items:obj({company:str(''),role:str('직무 이름'),url:str('실제로 연 공고 원문 주소'),official:{type:'boolean',description:'회사가 직접 운영하는 채용 페이지이면 true'},open:str('접수 시작 YYYY-MM-DD'),close:str('접수 마감 YYYY-MM-DD. 원문에 없으면 빈 문자열'),rolling:{type:'boolean',description:'상시 채용'},career:{type:'string',enum:['신입','경력','무관','미확인'],description:'신입이 지원할 수 있으면 신입'},degree:{type:'string',enum:['무관','고졸','전문학사','학사','석사','박사','미확인'],description:'지원에 필요한 최소 학위'},grad_until:str('졸업(예정)자로 인정하는 마지막 월 YYYY-MM. 기졸업자만 뽑으면 접수 마감 월. 원문에 없으면 빈 문자열'),grad_any:{type:'boolean',description:'졸업 시기 제한이 없다고 적혀 있으면 true'},start:str('입사일 YYYY-MM-DD. 월만 있으면 그 달 1일'),majors:{type:'array',items:{type:'string'},description:'모집 전공 표기'},major_any:{type:'boolean'},tasks:str('주요 업무 한두 문장'),english:str('어학 조건'),steps:{type:'array',items:{type:'string'}},evidence:str('졸업 시기와 경력 조건의 근거를 짧게')},['company','role','url','official','close','career','degree','grad_until','majors','tasks','evidence'])}},['postings'])},
+ {name:'report_postings',description:'원문을 열어 읽은 채용 공고를 앱에 저장합니다. 앱이 사용자의 기준으로 판정한 결과를 돌려줍니다. 공고를 찾으면 말로만 전하지 말고 반드시 이 도구를 씁니다.',input_schema:obj({postings:{type:'array',maxItems:25,items:obj({company:str(''),role:str('직무 이름'),url:str('실제로 연 공고 원문 주소'),official:{type:'boolean',description:'회사가 직접 운영하는 채용 페이지이면 true'},open:str('접수 시작 YYYY-MM-DD'),close:str('접수 마감 YYYY-MM-DD. 원문에 없으면 빈 문자열'),rolling:{type:'boolean',description:'상시 채용'},career:{type:'string',enum:['신입','경력','무관','미확인'],description:'신입이 지원할 수 있으면 신입'},degree:{type:'string',enum:['무관','고졸','전문학사','학사','석사','박사','미확인'],description:'지원에 필요한 최소 학위'},grad_until:str('졸업(예정)자로 인정하는 마지막 월 YYYY-MM. 기졸업자만 뽑으면 접수 마감 월. 원문에 없으면 빈 문자열'),grad_any:{type:'boolean',description:'졸업 시기 제한이 없다고 적혀 있으면 true'},start:str('입사일 YYYY-MM-DD. 월만 있으면 그 달 1일'),majors:{type:'array',items:{type:'string'},description:'모집 전공 표기'},major_any:{type:'boolean'},tasks:str('주요 업무 한두 문장'),english:str('어학 조건'),steps:{type:'array',items:{type:'string'}},evidence:str('졸업 시기와 경력 조건의 근거를 짧게')},['company','role','url','official','close','career','degree','grad_until','majors','tasks','evidence'])},checked:{type:'array',description:'확인하라고 받은 회사마다 하나씩. 공고가 없거나 페이지를 읽지 못한 회사도 넣습니다',items:obj({co:str('회사 id'),result:{type:'string',enum:['found','none','fail'],description:'found: 새 공고 있음, none: 채용 페이지를 읽었고 해당 공고 없음, fail: 읽지 못함'},url:str('실제로 연 페이지 주소. 못 열었으면 빈 문자열')},['co','result','url'])}},['postings'])},
  {name:'add_review',description:'틀린 문제를 복습 목록에 넣자고 제안합니다.',input_schema:obj({topic:str('유형. 예: 자료해석, 조건추리, DP'),text:str('문제 요약'),ans:str('풀이'),why:{type:'string',enum:['몰랐다','늦었다','실수했다']}},['topic','text','ans','why'])},
  {name:'add_log',description:'활동 기록을 남기자고 제안합니다.',input_schema:obj({type:{type:'string',enum:LOGS},text:str(''),co:str('회사 id 또는 빈 문자열')},['type','text'])}];
 /* 게이트웨이에는 원문 읽기(web_fetch)가 문서화되어 있지 않아 Exa로 대신 읽는다. */
@@ -166,7 +167,7 @@ async function loop(c){let pages=0;ctl=new AbortController();const me=ctl;A.err=
     A.busy='생각하는 중';M.bump();const{content,why}=await call(c,A.conf.web&&!A.noWeb);if(ctl!==me)return;
     if(content.length)c.msgs.push({role:'assistant',content});if(why==='pause_turn')continue;
     const uses=content.filter(b=>b.type==='tool_use');if(!uses.length){if(why==='max_tokens')A.err='답변이 길어 잘렸습니다. "이어서"라고 보내면 계속합니다.';if(why==='refusal')A.err='이 요청에는 답할 수 없습니다. 다르게 물어보세요.';return fin(c)}
-    c.res={};for(const t of uses){if(t.name==='read_data'){const d=read(t.input||{});c.res[t.id]=d?{content:JSON.stringify(d)}:{content:'찾을 수 없습니다.',is_error:true}}else if(t.name==='read_page'){A.busy='원문 읽는 중';M.bump();const o=++pages>(c.deep?15:6)?{content:'한 번에 열 수 있는 페이지 수를 넘었습니다. 지금까지 읽은 것으로 답하세요.',is_error:true}:await page(c,t.input?.url);if(ctl!==me)return;c.res[t.id]=o}else if(t.name==='report_postings'){const seen=opened(c),last=c.msgs.findLast(m=>m.role==='user'&&m.content.some(b=>b.type==='text'))?.content.at(-1)?.text||'';c.res[t.id]={content:hook.receive(t.input?.postings,seen,!c.deep&&last.length>300)}}else{const e=check(t.name,t.input||{});if(e)c.res[t.id]={content:e,is_error:true}}}
+    c.res={};for(const t of uses){if(t.name==='read_data'){const d=read(t.input||{});c.res[t.id]=d?{content:JSON.stringify(d)}:{content:'찾을 수 없습니다.',is_error:true}}else if(t.name==='read_page'){A.busy='원문 읽는 중';M.bump();const o=++pages>(c.deep?15:6)?{content:'한 번에 열 수 있는 페이지 수를 넘었습니다. 지금까지 읽은 것으로 답하세요.',is_error:true}:await page(c,t.input?.url);if(ctl!==me)return;c.res[t.id]=o}else if(t.name==='report_postings'){const seen=opened(c),last=c.msgs.findLast(m=>m.role==='user'&&m.content.some(b=>b.type==='text'))?.content.at(-1)?.text||'';c.res[t.id]={content:hook.receive(t.input?.postings,seen,!c.deep&&last.length>300,t.input?.checked)}}else{const e=check(t.name,t.input||{});if(e)c.res[t.id]={content:e,is_error:true}}}
     if(why==='max_tokens')for(const t of uses)c.res[t.id]={content:'입력이 잘렸습니다. 더 짧게 나눠 다시 제안하세요.',is_error:true};
     if(!settle(c))return fin(c)}
     A.err='단계가 많아 멈췄습니다. 이어서 하려면 메시지를 보내세요.';fin(c)

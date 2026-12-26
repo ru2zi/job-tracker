@@ -29,8 +29,21 @@ export function norm(d){
   for(const k of [...COLS,'phases','rules'])if(!Array.isArray(o[k]))o[k]=[];
   o.companies.forEach(c=>{for(const k of['steps','exps','info'])if(!Array.isArray(c[k]))c[k]=[];c.color||=HUES.find(h=>!o.companies.some(x=>x.color===h))||HUES[o.companies.indexOf(c)%HUES.length]});
   o.essays.forEach(e=>{e.text??='';for(const k of['exps','vers'])if(!Array.isArray(e[k]))e[k]=[]});
-  return o;
+  tidy(o);return o;
 }
+/* 자료가 끝없이 커지지 않게 정리한다. 직접 쓴 기록, 회사, 경험, 이력, 공부 기록은 지우지 않는다.
+   지운 것은 GitHub 저장소의 이전 버전에 남아 있다. */
+const KEEP=['상태','추가'];
+export function tidy(o){const t=num(now()),old=(s,n)=>!!s&&t-num(s.slice(0,10))>n;let n=0;const f=(k,q)=>{const a=o[k].filter(q);n+=o[k].length-a.length;o[k]=a};
+  let c=0;f('logs',l=>!l.auto||KEEP.includes(l.type)||!old(l.at,120)&&++c<=400);/* 자동 기록: 120일, 400건. 상태 변화는 계속 남긴다 */
+  f('postings',p=>p.close?!old(p.close,p.st==='added'?60:14):!old(p.at,60));/* 마감 14일 뒤(지원 현황에 넣은 것은 60일 뒤), 마감을 모르면 60일 뒤 */
+  for(const e of o.essays){/* 연달아 같은 글은 하나만. 고치기 전·되돌리기 전 버전은 최근 10개, 나머지는 30개. 완료로 표시할 때 남긴 버전은 지우지 않는다 */
+    const L=e.vers.length,cut=(q,m)=>{let x=e.vers.filter(q).length-m;e.vers=e.vers.filter(v=>!(q(v)&&x-->0))},au=v=>/ 전$/.test(v.why||'');
+    e.vers=e.vers.filter((v,i,a)=>v.why==='완료'||i===a.length-1||v.text!==a[i+1].text);cut(au,10);cut(v=>!au(v)&&v.why!=='완료',30);n+=L-e.vers.length}
+  return n}
+/* 저장소에 올라가는 크기(바이트) */
+export const pack=d=>JSON.stringify(d,null,1);
+export const size=()=>S.D?new TextEncoder().encode(pack(S.D)).length:0;
 /* a에 없는 것만 b에서 가져온다. 같은 항목의 값이 다르면 a를 남기고, 이력은 고친 횟수(rev)가 많은 쪽을 쓴다. */
 export function merge(a,b){
   let n=0;
@@ -47,7 +60,10 @@ export function load(){try{S.meta=JSON.parse(ls.get(K+'-sync')||'{}')}catch{}con
 let st;export function flush(){clearTimeout(st);if(S.D){S.saved=ls.set(K,JSON.stringify(S.D));ls.set(K+'-sync',JSON.stringify(S.meta))}}
 let auto;export function touch(){S.meta.dirty=true;S.D.at=stamp();S.edit=(S.edit||0)+1;clearTimeout(st);st=setTimeout(flush,250);if(S.meta.repo&&tok()){clearTimeout(auto);auto=setTimeout(()=>sync(),30000);if(S.sync.state==='ok')S.sync={state:'wait',msg:'올릴 내용 있음'}}bump()}
 let tt;export function toast(msg,undo){S.toast={msg,undo};clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;bump()},6000);bump()}
-export const log=(type,text,co='',extra={})=>S.D.logs.unshift({id:uid(),at:stamp(),type,text,co,...extra});
+/* 같은 항목을 10분 안에 거듭 고치면 자동 기록을 새로 쌓지 않고 마지막 것을 고친다 */
+export const log=(type,text,co='',extra={})=>{const l=S.D.logs[0],h=x=>x.split(':')[0],w=text.split('에서 ');
+  if(extra.auto&&l?.auto&&l.type===type&&l.co===co&&!KEEP.includes(type)&&(l.text===text||text.includes(':')&&h(l.text)===h(text))&&num(stamp().slice(0,10))===num(l.at.slice(0,10))&&new Date(stamp())-new Date(l.at)<6e5){const f=l.text.split('에서 ');l.at=stamp();l.text=w.length===2&&f.length===2?f[0]+'에서 '+w[1]:text/* 처음 값과 마지막 값만 남긴다 */}
+  else S.D.logs.unshift({id:uid(),at:stamp(),type,text,co,...extra})};
 /* 되돌릴 수 있는 변경 */
 export function change(fn,{msg,rec}={}){const b=msg?JSON.stringify(S.D):null;fn(S.D);if(rec)log(rec[0],rec[1],rec[2]||'',{auto:true});touch();if(msg)toast(msg,()=>{S.D=norm(JSON.parse(b));S.toast=null;touch()})}
 export function replace(d){S.D=norm(d);touch();flush()}
@@ -55,7 +71,7 @@ export function replace(d){S.D=norm(d);touch();flush()}
 /* GitHub 비공개 저장소 */
 export const tok=()=>ls.get(K+'-tok','sessionStorage')||ls.get(K+'-tok')||'';
 /* GitHub 로그인. 접근 토큰은 8시간짜리이고 갱신 토큰으로 자동으로 새로 받는다. */
-import{AUTH as SRV,REPO}from'./config.js?v=9';
+import{AUTH as SRV,REPO}from'./config.js?v=10';
 export const AUTH=SRV,GHWEB='https://github.com';
 const AK=K+'-auth',where=()=>ls.get(AK,'sessionStorage')?'sessionStorage':'localStorage';
 export const auth=()=>{try{return JSON.parse(ls.get(AK,where()))}catch{return null}};
@@ -84,12 +100,12 @@ export async function back(){const q=new URLSearchParams(location.search);if(!AU
   await sync();if(S.sync.state==='ok')toast('GitHub로 로그인했습니다. 이제 자동으로 저장됩니다');else if(S.sync.install)location.href=installURL();/* 처음에는 사용할 저장소를 고르는 화면으로 이어 간다 */return true}
 export function setTok(t,keep){ls.set(K+'-tok',keep?t:null);ls.set(K+'-tok',keep?null:t,'sessionStorage')}
 const b64=s=>{let r='';for(const b of new TextEncoder().encode(s))r+=String.fromCharCode(b);return btoa(r)},u64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-async function gh(path,o={},again){await fresh(again);let r;try{r=await fetch('https://api.github.com/repos/'+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}})}catch{throw Error('GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하세요.')}
+async function gh(path,o={},again){await fresh(again);let r;try{r=await fetch('https://api.github.com/repos/'+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'}})}catch{throw Error('GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하세요.')}
   const x=/^(\d{4}-\d\d-\d\d)/.exec(r.headers.get('github-authentication-token-expiration')||'');if(x)ls.set(K+'-exp',x[1]);
   if(r.status===404&&o.miss)return null;
   if(r.status===401&&auth()?.r&&!again)return gh(path,o,true);
   if(r.status===404&&auth())throw Object.assign(Error(`${S.meta.repo.split('/')[1]} 저장소를 쓸 수 있게 허용해야 합니다.`),{install:true});
-  if(!r.ok)throw Error({401:'토큰이 맞지 않거나 만료됐습니다. 설정에서 새 토큰을 넣으세요.',403:'토큰 권한이 부족합니다. Contents 읽기·쓰기 권한이 필요합니다.',404:`저장소를 열 수 없습니다. 토큰 화면의 Only select repositories에서 ${S.meta.repo.split('/')[1]}를 골랐는지 확인하세요.`,409:'다른 기기에서 방금 바꿨습니다. 다시 동기화하세요.'}[r.status]||`GitHub 오류 ${r.status}`);return r.json()}
+  if(!r.ok)throw Error({401:'토큰이 맞지 않거나 만료됐습니다. 설정에서 새 토큰을 넣으세요.',403:'토큰 권한이 부족합니다. Contents 읽기·쓰기 권한이 필요합니다.',404:`저장소를 열 수 없습니다. 토큰 화면의 Only select repositories에서 ${S.meta.repo.split('/')[1]}를 골랐는지 확인하세요.`,409:'다른 기기에서 방금 바꿨습니다. 다시 동기화하세요.'}[r.status]||`GitHub 오류 ${r.status}`);return o.raw?r.text():r.json()}
 const say=(state,msg='')=>{S.sync={state,msg};bump()};
 let busy=false,remote=null;
 export async function sync(force){
@@ -98,11 +114,13 @@ export async function sync(force){
     const info=await gh(R);if(!info.private)throw Error('이 저장소는 공개 상태입니다. 비공개로 바꾸기 전에는 올리지 않습니다.');
     const r=await gh(R+'/contents/data.json',{miss:1});remote=r;
     const done=(sha,clean=true)=>{S.meta={repo:R,sha,dirty:!clean,at:stamp()};flush();say(clean?'ok':'wait')};
-    const pull=()=>{S.D=norm(JSON.parse(u64(r.content)));done(r.sha)};
-    const push=async()=>{S.D||=norm({tasks:[],companies:[]});const e=S.edit,m=(S.D.logs[0]?.text||'업데이트').slice(0,70);const x=await gh(R+'/contents/data.json',{method:'PUT',body:JSON.stringify({message:m,content:b64(JSON.stringify(S.D,null,1)),...(r?{sha:r.sha}:{})})});done(x.content.sha,S.edit===e)};
+    const text=r&&(r.content?u64(r.content):await gh(R+'/contents/data.json',{raw:1}));/* 1MB가 넘으면 본문이 비어 오므로 원문으로 다시 받는다 */
+    const pull=()=>{S.D=norm(JSON.parse(text));done(r.sha)};
+    /* 저장 시각만 다르고 내용이 같으면 올리지 않는다 */const same=()=>{try{const a=JSON.parse(text);return JSON.stringify({...a,at:0})===JSON.stringify({...S.D,at:0})}catch{return false}};
+    const push=async()=>{S.D||=norm({tasks:[],companies:[]});if(r&&same())return done(r.sha);const e=S.edit,m=(S.D.logs[0]?.text||'업데이트').slice(0,70);const x=await gh(R+'/contents/data.json',{method:'PUT',body:JSON.stringify({message:m,content:b64(pack(S.D)),...(r?{sha:r.sha}:{})})});done(x.content.sha,S.edit===e)};
     if(!r||force==='push')await push();
     else if(force==='pull'||!S.D)pull();
-    else if(force==='merge'||!S.meta.sha){/* 처음 연결할 때와 합치기를 골랐을 때: 더 최근에 고친 쪽을 기준으로 합친다 */const b=norm(JSON.parse(u64(r.content)));if(!force&&(b.at||'')>(S.D.at||'')){merge(b,S.D);S.D=b}else merge(S.D,b);await push()}
+    else if(force==='merge'||!S.meta.sha){/* 처음 연결할 때와 합치기를 골랐을 때: 더 최근에 고친 쪽을 기준으로 합친다 */const b=norm(JSON.parse(text));if(!force&&(b.at||'')>(S.D.at||'')){merge(b,S.D);S.D=b}else merge(S.D,b);await push()}
     else if(r.sha===S.meta.sha)S.meta.dirty?await push():done(r.sha);
     else if(S.meta.sha&&!S.meta.dirty)pull();
     else say('conflict','이 기기와 저장소의 내용이 다릅니다');
