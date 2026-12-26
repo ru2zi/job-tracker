@@ -1,5 +1,5 @@
 /* 공고 판정: 도우미가 읽어 온 사실을 사용자가 정한 기준과 코드로 비교한다. 모르는 것은 통과시키지 않고 '확인 필요'로 남긴다. */
-import{num,now,md}from'./store.js?v=19';
+import{num,now,md}from'./store.js?v=20';
 export const DEG=['무관','고졸','전문학사','학사','석사','박사'];
 export const blank=()=>({career:'신입',degree:'석사',grad:'',start:'',roles:[],exclude:[],majors:[],english:''});
 /* 영문은 낱말 단위로 찾는다. 'AI'가 'maintenance'에 걸리지 않게 한다. */

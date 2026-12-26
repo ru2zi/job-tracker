@@ -173,7 +173,7 @@ svg .ax{font-size:12px;fill:var(--mute)}svg .ay{font-size:15px;font-weight:700;f
   /* 머리글 */
   .head{gap:10px;margin-bottom:16px}.head>.btn{flex:1 1 auto;justify-content:center;white-space:nowrap}
   .chd{align-items:center}.chd>.grow{flex:1 1 calc(100% - 64px)}.chd>.in{flex:1 1 0;width:auto!important}.chd>.btn{flex:1 1 0}
-  .calh>div:first-child{flex:1 1 100%}.calh>div:first-child .btn{margin-left:auto}.calh .btn:not(.main):not(.bare){flex:0 0 46px;padding:0}.calh .btn:not(.main):not(.bare) span{display:none}
+  .calh>div:first-child{flex:1 1 100%}.calh>div:first-child .btn{margin-left:auto}
   .poh .main{order:-1;flex:1 1 100%}.poh>div:first-child{order:-2}
   .btn{white-space:nowrap}.fact{overflow-wrap:anywhere}.comp .btn.main{flex:1 1 100%;justify-content:center}.comp .grow{display:none}.comp select{flex:1 1 0;height:42px}
   /* 이력: 접힌 목록 */
@@ -237,3 +237,10 @@ svg .ax{font-size:12px;fill:var(--mute)}svg .ay{font-size:15px;font-weight:700;f
 /* 공부 일정 */
 .cw{border-bottom:1px solid var(--line)}.cw summary{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;list-style:none}.cw summary::-webkit-details-marker{display:none}.cw summary>:last-child{margin-left:auto}.cw summary:hover{background:var(--hover)}.cw[open]{padding-bottom:10px}.cw .task:last-child{border-bottom:0}.task button.tt{text-align:left}a.opt{text-decoration:none}
 @media(max-width:860px){.cw summary>:last-child{margin-left:auto}.cw summary::after{margin-left:6px}}
+
+/* 메뉴 묶음, 이력 구분, 공부 줄 */
+.ng{font-size:12px;font-weight:550;color:var(--mute);padding:12px 10px 3px}.ng:empty{padding:10px 0 0;margin:0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}.slim .ng{font-size:0;padding:7px 0 0;margin:0 8px 7px;border-bottom:1px solid var(--line)}
+.rk11{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.rh{text-align:left;font-weight:inherit;border-radius:4px;padding:0 4px;margin-left:-4px}.rh:hover{background:var(--hover)}.rh.on{color:var(--pen)}
+.task a.tt{text-decoration:none;font-weight:500}.task a.tt:hover{color:var(--pen)}.task a.tt svg{width:13px;height:13px;margin-left:5px;vertical-align:-1px;color:var(--mute)}.task .ib{margin:-4px -4px -4px 0}.task .btn.bare{height:28px;padding:0 8px;margin-top:-2px;font-size:13px}.page h2 small{font-weight:400;font-size:13px}.calh{margin-bottom:14px}
+.dlg .moreb{margin:10px 0 0 -12px;white-space:normal;text-align:left;height:auto;min-height:36px}
+.task>.btn,.task>.ib{flex:none}.subj{margin-top:18px}.subj h3{font-size:14px;margin-bottom:2px}.subj h3 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:4px}
