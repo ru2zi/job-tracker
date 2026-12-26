@@ -1,8 +1,8 @@
 /* AI 도우미 화면 */
 import{html,useState,useEffect,useRef}from'./preact-htm.js';
-import P from'./icons.js?v=5';
-import*as M from'./store.js?v=5';
-import*as X from'./ai.js?v=5';
+import P from'./icons.js?v=6';
+import*as M from'./store.js?v=6';
+import*as X from'./ai.js?v=6';
 const{A}=X,I=({n})=>html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html:P[n]}}/>`,len=s=>[...(s||'')].length;
 export const toggle=v=>{A.open=v??!A.open;M.bump()};
 export const ask=(t,o)=>{A.open=true;X.key()?X.send(t,o):M.bump()};

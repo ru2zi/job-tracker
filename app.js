@@ -1,7 +1,7 @@
 import{html,render,useState,useEffect,useRef,useMemo}from'./preact-htm.js';
-import P from'./icons.js?v=5';
-import{Assistant,AiSettings,toggle as aiToggle,ask}from'./assistant.js?v=5';import{A,hook}from'./ai.js?v=5';import{Study,Posts,Timer,due,brief,receive}from'./more.js?v=5';import{judge,blank}from'./fit.js?v=5';
-import*as M from'./store.js?v=5';
+import P from'./icons.js?v=6';
+import{Assistant,AiSettings,toggle as aiToggle,ask}from'./assistant.js?v=6';import{A,hook}from'./ai.js?v=6';import{Study,Posts,Timer,due,brief,receive}from'./more.js?v=6';import{judge,blank}from'./fit.js?v=6';
+import*as M from'./store.js?v=6';
 const{S,STAGES,ESS,AREAS,LOGS,LIBS,RES,uid,now,num,gap,md,left,change,toast,log,stamp,touch}=M;
 const go=h=>{location.hash=h},cls=(...a)=>a.filter(Boolean).join(' ');
 const I=({n})=>html`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html:P[n]}}/>`;

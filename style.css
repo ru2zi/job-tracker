@@ -145,3 +145,4 @@ svg .ax{font-size:12px;fill:var(--mute)}svg .ay{font-size:15px;font-weight:700;f
 @media(max-width:860px){.withai{grid-template-columns:minmax(0,1fr)}.ai{width:100%;height:auto}.cmpz textarea{font-size:16px}.fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;background:var(--pen);color:light-dark(#fff,#0e1426);box-shadow:var(--shadow);z-index:10}.fab svg.i{width:22px;height:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .ee>.tabs{flex:none}.rs>.row.between{flex-wrap:nowrap;align-items:flex-start}.rs h3{min-width:0;overflow-wrap:anywhere;padding-top:5px}.rs>.row>.row{flex:none}
+.tabs{overflow-y:hidden;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}

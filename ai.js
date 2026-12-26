@@ -1,5 +1,5 @@
 /* AI 도우미: Claude API 호출, 도구, 요금 계산. 키와 대화는 이 브라우저에만 둔다. */
-import*as M from'./store.js?v=5';
+import*as M from'./store.js?v=6';
 const{S,ls,uid,now,stamp,num,md,change,log,STAGES,ESS,AREAS,LOGS}=M;
 /* 가격: 100만 토큰당 달러. https://platform.claude.com/docs/en/models/overview (2026-12-26 확인) */
 export const MODELS={'claude-sonnet-5-6':{n:'Sonnet 5.6',d:'빠르고 저렴함',i:2,o:10},'claude-opus-5-6':{n:'Opus 5.6',d:'어려운 첨삭과 전략에',i:4,o:20}};
