@@ -57,8 +57,9 @@ export const tok=()=>ls.get(K+'-tok','sessionStorage')||ls.get(K+'-tok')||'';
 export function setTok(t,keep){ls.set(K+'-tok',keep?t:null);ls.set(K+'-tok',keep?null:t,'sessionStorage')}
 const b64=s=>{let r='';for(const b of new TextEncoder().encode(s))r+=String.fromCharCode(b);return btoa(r)},u64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function gh(path,o={}){let r;try{r=await fetch('https://api.github.com/repos/'+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}})}catch{throw Error('GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하세요.')}
+  const x=/^(\d{4}-\d\d-\d\d)/.exec(r.headers.get('github-authentication-token-expiration')||'');if(x)ls.set(K+'-exp',x[1]);
   if(r.status===404&&o.miss)return null;
-  if(!r.ok)throw Error({401:'토큰이 맞지 않거나 만료됐습니다. 설정에서 새 토큰을 넣으세요.',403:'토큰 권한이 부족합니다. Contents 읽기·쓰기 권한이 필요합니다.',404:'저장소를 찾을 수 없습니다. 저장소 이름과 토큰이 접근할 저장소를 확인하세요.',409:'다른 기기에서 방금 바꿨습니다. 다시 동기화하세요.'}[r.status]||`GitHub 오류 ${r.status}`);return r.json()}
+  if(!r.ok)throw Error({401:'토큰이 맞지 않거나 만료됐습니다. 설정에서 새 토큰을 넣으세요.',403:'토큰 권한이 부족합니다. Contents 읽기·쓰기 권한이 필요합니다.',404:`저장소를 열 수 없습니다. 토큰 화면의 Only select repositories에서 ${S.meta.repo.split('/')[1]}를 골랐는지 확인하세요.`,409:'다른 기기에서 방금 바꿨습니다. 다시 동기화하세요.'}[r.status]||`GitHub 오류 ${r.status}`);return r.json()}
 const say=(state,msg='')=>{S.sync={state,msg};bump()};
 let busy=false,remote=null;
 export async function sync(force){
@@ -79,8 +80,12 @@ export async function sync(force){
 }
 export const owner=/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'';
 export const home=owner?owner+'/job-tracker-data':'';
-export const tokenURL=r=>`https://github.com/settings/personal-access-tokens/new?name=job-tracker&description=${encodeURIComponent('취업 준비 관리 동기화')}&target_name=${encodeURIComponent((r||'').split('/')[0])}&expires_in=180&contents=write`;
-export const connect=(repo,t,keep)=>{if(repo!==S.meta.repo)S.meta={repo,dirty:!!S.D};if(t||keep!==!!ls.get(K+'-tok'))setTok(t||tok(),keep);ls.set(K+'-sync',JSON.stringify(S.meta));return sync()};
+export const tokenURL=r=>`https://github.com/settings/personal-access-tokens/new?name=job-tracker&description=${encodeURIComponent('취업 준비 관리 동기화')}&target_name=${encodeURIComponent((r||'').split('/')[0])}&expires_in=366&contents=write`;
+/* 토큰 화면에서 복사해 온 값인지 확인한다 */
+export const isTok=s=>/^(github_pat_\w{30,}|gh[a-z]_\w{30,})$/.test(s);
+/* 토큰 만료까지 남은 날. GitHub가 알려 준 날짜, 없으면 연결한 날부터 366일로 본다. */
+export const tokLeft=()=>{const e=ls.get(K+'-exp');return tok()&&e?num(e)-num(now()):null};
+export const connect=(repo,t,keep)=>{if(repo!==S.meta.repo)S.meta={repo,dirty:!!S.D};if(t)ls.set(K+'-exp',day(num(now())+366));if(t||keep!==!!ls.get(K+'-tok'))setTok(t||tok(),keep);ls.set(K+'-sync',JSON.stringify(S.meta));return sync()};
 export const disconnect=()=>{setTok(null,false);ls.set(K+'-tok',null);S.meta={dirty:true};ls.set(K+'-sync',JSON.stringify(S.meta));say('off')};
 
 export const file=(n,t,s)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
