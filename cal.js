@@ -1,5 +1,5 @@
 /* 연구 미팅, 반복 세미나, 학사일정의 날짜와 시간 계산. 화면은 life.js에 있다. */
-import*as M from'./store.js?v=29';
+import*as M from'./store.js?v=30';
 const{S,num,day,now,md,uid}=M;
 export const hm=m=>m<60?`${m}분`:`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`;
 const min=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},clock=n=>`${String(Math.floor(n/60)%24).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
