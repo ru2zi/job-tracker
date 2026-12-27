@@ -69,3 +69,5 @@
 | `icons.js` | [Lucide](https://lucide.dev) 아이콘 (ISC) |
 
 글꼴은 [Pretendard](https://github.com/orioncactus/pretendard)(OFL)를 사용합니다.
+
+새로 올린 뒤에는 저장소의 Actions에서 `pages build and deployment`가 끝났는지 확인합니다. 시작되지 않았으면 아무 파일이나 한 번 더 커밋하면 됩니다.
