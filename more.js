@@ -1,10 +1,10 @@
 /* 공부 관리와 공고 화면 */
 import{html,useState,useEffect,useRef}from'./preact-htm.js';
-import*as M from'./store.js?v=27';
-import*as F from'./fit.js?v=27';
-import{A,key,send,setConf}from'./ai.js?v=27';
-import{ask,start,READPOST}from'./assistant.js?v=27';
-import{I,Seg,Tabs,Form,Dialog,Opts,Mono,open,shut,go,cls,rm}from'./app.js?v=27';import{phone}from'./app.js?v=27';
+import*as M from'./store.js?v=28';
+import*as F from'./fit.js?v=28';
+import{A,key,send,setConf}from'./ai.js?v=28';
+import{ask,start,READPOST}from'./assistant.js?v=28';
+import{I,Seg,Tabs,Form,Dialog,Opts,Mono,open,shut,go,cls,rm}from'./app.js?v=28';import{phone}from'./app.js?v=28';
 const{S,uid,now,num,gap,md,change,log,toast}=M;
 export const TESTS={GSAT:[['응용수리',2],['자료해석',18],['명제',3],['조건추리',11],['도형추리',3],['도식추리',4],['단어유추',2],['논리추론',7]],SKCT:[['언어이해',20],['자료해석',20],['창의수리',20],['언어추리',20],['수열추리',20]]};
 const RES=['혼자 해결','힌트 보고 해결','못 풀었음'],WHY=['몰랐다','늦었다','실수했다'],STEP=[1,3,7,21],TOP=['구현','문자열','정렬·탐색','해시','스택·큐','DFS·BFS','DP','그리디','SQL 조회','SQL 집계','SQL 조인','기타'];

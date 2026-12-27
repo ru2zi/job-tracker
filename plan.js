@@ -1,9 +1,9 @@
 /* 계획: 목표, 이번 주, 할 일, 돌아보기 */
 import{html,useState}from'./preact-htm.js';
-import*as M from'./store.js?v=27';
-import{I,Tabs,Form,Opts,Mono,open,go,cls,rm,editTask,tick,Dot,Calendar}from'./app.js?v=27';
-import{Do}from'./assistant.js?v=27';
-import{Auto}from'./size.js?v=27';import{lessons,Lesson}from'./more.js?v=27';import{occ,offs,room,range,lifeBrief,hm,lab,brief as short}from'./cal.js?v=27';import{Life,Ev,openEv}from'./life.js?v=27';
+import*as M from'./store.js?v=28';
+import{I,Tabs,Form,Opts,Mono,open,go,cls,rm,editTask,tick,Dot,Calendar}from'./app.js?v=28';
+import{Do}from'./assistant.js?v=28';
+import{Auto}from'./size.js?v=28';import{lessons,Lesson}from'./more.js?v=28';import{occ,offs,room,phase,range,lifeBrief,hm,lab,brief as short}from'./cal.js?v=28';import{Life,Ev,openEv}from'./life.js?v=28';
 const{S,uid,now,num,gap,md,day,change,log,toast,AREAS,STAGES}=M;
 const co=id=>S.D.companies.find(c=>c.id===id),TODAY=()=>num(now());
 export const monday=(n=TODAY())=>n-(new Date(n*864e5).getUTCDay()+6)%7;
@@ -43,13 +43,12 @@ export function Row({t,move,date=true}){const g=S.D.goals.find(x=>x.id===t.goal)
   return html`<li class=${cls('task',t.done&&'done')} draggable="true" onDragStart=${e=>{e.dataTransfer.setData('text/plain',t.id);e.dataTransfer.effectAllowed='move'}}><input type="checkbox" class="ck" checked=${t.done} onChange=${()=>tick(t)} aria-label=${t.title+' 완료'}/><button class="grow" onClick=${()=>editTask(t)}><span class="tt">${t.title}</span>${(g||co(t.co)||t.min)&&html`<div class="mute small">${[co(t.co)?.name,g?.title,t.min?hm(+t.min):''].filter(Boolean).join(', ')}</div>`}</button>${date&&t.date&&html`<time class=${cls('small nowrap num',late?'seal':'mute')}>${md(t.date)}</time>`}${!t.done&&html`<button class=${cls('sr',t.star&&'on')} aria-pressed=${!!t.star} aria-label=${`${t.title} 꼭 끝낼 일로 표시`} title="이번 주에 꼭 끝낼 일" onClick=${()=>star(t)}>★</button>`}
   ${move&&!t.done&&html`<div class="mv">${[['오늘',TODAY()],['내일',TODAY()+1],['다음 주',monday()+7]].map(([l,n])=>html`<button class="opt" onClick=${()=>setDate(t,day(n))}>${l}</button>`)}</div>`}</li>`}
 
-const phase=n=>S.D.phases.find(p=>num(p.from)<=n+6&&num(p.to)>=n);
 /* 이번 주에 남은 일이 없고 다음 주에 할 일이 있으면 다음 주부터 보여 준다 */
 const startAt=()=>{const w=monday(),D=S.D,has=(a,b)=>D.tasks.some(t=>!t.done&&t.date&&num(t.date)>=a&&num(t.date)<b);if(has(-1e9,w+7)||D.tasks.some(t=>t.done&&t.date===now())||lessons(day(w),true).some(c=>!c.done))return 0;if(D.goals.some(g=>weekly(g)&&!g.done&&on(g,w)))return 0;if(occ(TODAY(),w+6,lab).some(x=>!x.skip))return 0;return has(w+7,w+14)||lessons(day(w+7)).length||D.goals.some(g=>weekly(g)&&!g.done&&on(g,w+7))?1:0};
-function Week(){const[o,setO]=useState(startAt),[over,setOver]=useState(-1),w=monday()+o*7,D=S.D,T=D.tasks,inW=t=>t.date&&num(t.date)>=w&&num(t.date)<w+7,L=T.filter(inW),late=o===0?T.filter(t=>!t.done&&t.date&&gap(t.date)<0&&num(t.date)<w):[],un=T.filter(t=>!t.done&&!t.date),hs=D.goals.filter(g=>weekly(g)&&on(g,w)),ph=phase(w),rm0=room(w),cap=rm0.left,of=offs(),lf=occ(w,w+6,lab),sc=occ(w,w+6,e=>e.kind==='school'&&e.me&&!e.off),ls=lessons(day(w),o===0),need=[...L,...late,...ls].filter(t=>!t.done&&!t.ev).reduce((a,t)=>a+(+t.min||0),0),blank=[...L,...late].filter(t=>!t.done&&!t.min&&!t.ev).length,st=[...L,...late].filter(t=>t.star);
+function Week(){const[o,setO]=useState(startAt),[over,setOver]=useState(-1),w=monday()+o*7,D=S.D,T=D.tasks,inW=t=>t.date&&num(t.date)>=w&&num(t.date)<w+7,L=T.filter(inW),late=o===0?T.filter(t=>!t.done&&t.date&&gap(t.date)<0&&num(t.date)<w):[],un=T.filter(t=>!t.done&&!t.date),hs=D.goals.filter(g=>weekly(g)&&on(g,w)),ph=phase(w),rm0=room(w),cap=rm0.left,of=offs(),lf=occ(w,w+6,lab),sc=occ(w,w+6,e=>!lab(e)&&e.me&&!e.off),ls=lessons(day(w),o===0),need=[...L,...late,...ls].filter(t=>!t.done&&!t.ev).reduce((a,t)=>a+(+t.min||0),0),blank=[...L,...late].filter(t=>!t.done&&!t.min&&!t.ev).length,st=[...L,...late].filter(t=>t.star);
   return html`<div class="row between wrap" style="margin-bottom:6px"><div class="row"><button class="ib" aria-label="지난주" onClick=${()=>setO(o-1)}><${I} n="chevron-left"/></button><h2 class="num">${md(day(w)).replace(/ .*/,'')} ~ ${md(day(w+6)).replace(/ .*/,'')}${[-1,0,1].includes(o)&&html` <small class="mute">${['지난주','이번 주','다음 주'][o+1]}</small>`}</h2><button class="ib" aria-label="다음 주" onClick=${()=>setO(o+1)}><${I} n="chevron-right"/></button>${o!==0&&html`<button class="btn bare" onClick=${()=>setO(0)}>이번 주로</button>`}</div><${Do} e="high" t="이 주 계획 세우기" q=${`${day(w)}부터 ${day(w+6)}까지의 계획을 세워 줘. 목표별 진행 상태와 기한, 밀린 일, 시기의 주간 시간을 보고 이 주에 할 일을 요일별로 제안해 줘. 이미 있는 할 일은 날짜를 옮기고, 빠진 것만 새로 추가해 줘.`}/></div>
   <p class=${cls('small',rm0.cap&&need>cap?'seal':'mute')}>${ph?`${ph.name} 시기입니다. ${ph.goal} `:''}${rm0.cap&&rm0.res?`취업 준비 시간 ${hm(rm0.cap)}에서 연구 일정 ${hm(rm0.res)}을 빼면 ${cap?`${hm(cap)}이 남습니다`:'남는 시간이 없습니다'}`:cap?`쓸 수 있는 시간 ${hm(cap)}`:''}${need?`${rm0.cap?rm0.res?'. ':', ':''}적어 둔 할 일 ${hm(need)}`:''}${rm0.cap&&need>cap?'. 계획이 시간을 넘습니다. 몇 개를 다음 주로 옮기세요.':''}${blank&&need?` (시간을 적지 않은 할 일 ${blank}개는 빼고 계산)`:''}</p>
-  ${sc.length>0&&html`<p class="scl"><b>학사일정</b>${sc.map(x=>html`<button class=${x.e.key?'key':''} onClick=${()=>openEv(x)}>${short(x.e.title)} <span class="num">${range(x.d,x.end)}</span></button>`)}</p>`}
+  ${sc.length>0&&html`<p class="scl"><b>마감과 학사일정</b>${sc.map(x=>html`<button class=${x.e.key?'key':''} onClick=${()=>openEv(x)}>${short(x.e.title)} <span class="num">${range(x.d,x.end)}</span></button>`)}</p>`}
   ${st.length>0&&html`<section class="sec stz"><h2>꼭 끝낼 일</h2><ul>${st.map(t=>html`<${Row} t=${t} key=${t.id}/>`)}</ul></section>`}
   ${late.length>0&&html`<section class="sec"><h2 class="seal">밀린 일 ${late.length}개</h2><p class="mute small">언제 할지 다시 정하거나, 할 필요가 없어졌으면 눌러서 삭제하세요.</p><ul>${late.map(t=>html`<${Row} t=${t} key=${t.id} move/>`)}</ul></section>`}
   ${hs.length>0&&html`<section class="sec"><h2>매주 반복</h2>${hs.map(g=>html`<${Habit} g=${g} w=${w} key=${g.id}/>`)}</section>`}
