@@ -1,7 +1,7 @@
 /* 연구·학사: 교수님 미팅, 반복 세미나, 대학원 학사일정 */
 import{html,useState}from'./preact-htm.js';
-import*as M from'./store.js?v=28';import*as C from'./cal.js?v=28';
-import{I,Form,Dialog,open,shut,cls,tick}from'./app.js?v=28';import{Do}from'./assistant.js?v=28';import{Auto}from'./size.js?v=28';import{Row}from'./plan.js?v=28';
+import*as M from'./store.js?v=29';import*as C from'./cal.js?v=29';
+import{I,Form,Dialog,open,shut,cls,tick}from'./app.js?v=29';import{Do}from'./assistant.js?v=29';import{Auto}from'./size.js?v=29';import{Row}from'./plan.js?v=29';
 const{S,now,num,day,md,wd,gap,left,change,uid}=M,{hm,time,range,occ,meets,past}=C;
 const rev=e=>{e.rev=(e.rev||0)+1};
 /* 날짜를 고르는 동안 가까운 시험과 마감, 준비할 날, 그 주에 남는 시간을 알려 준다 */

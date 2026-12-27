@@ -1,5 +1,5 @@
 /* 연구 미팅, 반복 세미나, 학사일정의 날짜와 시간 계산. 화면은 life.js에 있다. */
-import*as M from'./store.js?v=28';
+import*as M from'./store.js?v=29';
 const{S,num,day,now,md,uid}=M;
 export const hm=m=>m<60?`${m}분`:`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`;
 const min=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},clock=n=>`${String(Math.floor(n/60)%24).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
@@ -38,7 +38,8 @@ export const research=w=>occ(w,w+6,lab).filter(x=>!x.skip).reduce((s,x)=>s+span(
 /* 한 주에 시기가 둘 걸치면 날이 더 많이 겹치는 쪽 */
 export const phase=w=>{const n=p=>Math.min(num(p.to),w+6)-Math.max(num(p.from),w)+1;return S.D.phases.filter(p=>n(p)>0).sort((a,b)=>n(b)-n(a))[0]};
 /* 시기의 주간 시간에서 연구 일정을 뺀, 취업 준비에 쓸 수 있는 시간 */
-export function room(w){const cap=Object.values(phase(w)?.hours||{}).reduce((a,b)=>a+ +b,0)*60,res=research(w);return{cap,res,left:cap?Math.max(cap-res,0):0}}
+/* net인 시기는 주간 시간에 연구 일정을 이미 뺀 값이 적혀 있다 */
+export function room(w){const p=phase(w),cap=Math.round(Object.values(p?.hours||{}).reduce((a,b)=>a+ +b,0)*60),res=research(w),net=!!p?.net;return{cap,res,net,left:cap?net?cap:Math.max(cap-res,0):0}}
 const exam=d=>S.D.tasks.find(t=>t.exam&&!t.done&&t.date===d);
 /* 자료를 준비할 날: 전날. 전날이 쉬는 날이거나 시험이면 그 앞으로 당긴다. */
 export function prepDay(d){const o=offs(),t=num(now());let n=num(d)-1;while(n>t&&(o.has(day(n))||exam(day(n))))n--;return num(d)<=t?d:day(Math.max(n,t))}
