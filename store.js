@@ -7,7 +7,7 @@ export const LOGS=['메모','공부','면접 후기','시험 후기','문의'];
 export const LIBS=['시험','자기소개서','면접','시장','링크','기타'];
 export const RES=['학력','경력','연구·과제','논문','수상','자격','어학','교육','프로젝트','활동','기본 사항'];
 export const HUES=['#2f6bff','#0fa58c','#f2762e','#8a5cf0','#e8467c','#12a0dc','#d39a06','#43a54a','#c84bbd','#5d6b8a'];
-const COLS=['tasks','companies','essays','exps','library','resume','logs','study','postings','goals','reviews','course'];
+const COLS=['tasks','companies','essays','exps','library','resume','logs','study','postings','goals','reviews','course','events'];
 
 const mem={};
 export const ls={get(k,s='localStorage'){try{return self[s].getItem(k)}catch{return mem[k]??null}},set(k,v,s='localStorage'){try{v===null?self[s].removeItem(k):self[s].setItem(k,v);return true}catch{mem[k]=v;return false}}};
@@ -29,12 +29,14 @@ export function norm(d){
   for(const k of [...COLS,'phases','rules'])if(!Array.isArray(o[k]))o[k]=[];
   o.companies.forEach(c=>{for(const k of['steps','exps','info'])if(!Array.isArray(c[k]))c[k]=[];c.color||=HUES.find(h=>!o.companies.some(x=>x.color===h))||HUES[o.companies.indexOf(c)%HUES.length]});
   o.essays.forEach(e=>{e.text??='';for(const k of['exps','vers'])if(!Array.isArray(e[k]))e[k]=[]});
+  for(const e of o.events)if(!Array.isArray(e.skip))e.skip=[];
   tidy(o);return o;
 }
 /* 자료가 끝없이 커지지 않게 정리한다. 직접 쓴 기록, 회사, 경험, 이력, 공부 기록은 지우지 않는다.
    지운 것은 GitHub 저장소의 이전 버전에 남아 있다. */
 const KEEP=['상태','추가'];
 export function tidy(o){const t=num(now()),old=(s,n)=>!!s&&t-num(s.slice(0,10))>n;let n=0;const f=(k,q)=>{const a=o[k].filter(q);n+=o[k].length-a.length;o[k]=a};
+  /* 미팅이 지나면 자료 준비 할 일은 끝난 것으로 둔다 */for(const x of o.tasks)if(x.ev&&!x.done){const e=o.events.find(e=>e.id===x.ev);if(!e||num(e.d)<t){x.done=true;x.doneAt=e?.d||day(t)}}
   let c=0;f('logs',l=>!l.auto||KEEP.includes(l.type)||!old(l.at,120)&&++c<=400);/* 자동 기록: 120일, 400건. 상태 변화는 계속 남긴다 */
   f('postings',p=>p.close?!old(p.close,p.st==='added'?60:14):!old(p.at,60));/* 마감 14일 뒤(지원 현황에 넣은 것은 60일 뒤), 마감을 모르면 60일 뒤 */
   for(const e of o.essays){/* 연달아 같은 글은 하나만. 고치기 전·되돌리기 전 버전은 최근 10개, 나머지는 30개. 완료로 표시할 때 남긴 버전은 지우지 않는다 */
@@ -47,7 +49,7 @@ export const size=()=>S.D?new TextEncoder().encode(pack(S.D)).length:0;
 /* a에 없는 것만 b에서 가져온다. 같은 항목의 값이 다르면 a를 남기고, 이력은 고친 횟수(rev)가 많은 쪽을 쓴다. */
 export function merge(a,b){
   let n=0;
-  for(const k of COLS)for(const x of b[k]){const y=a[k].find(z=>z.id===x.id);if(!y){/* 경험은 가져온 목록에서 앞에 있던 경험 바로 뒤에 넣는다 */const q=k==='exps'?a[k].findIndex(z=>z.id===b[k][b[k].indexOf(x)-1]?.id):-1;q<0?a[k].push(x):a[k].splice(q+1,0,x);n++}else if((k==='resume'||k==='exps'||k==='goals')&&(x.rev||0)>(y.rev||0)){Object.assign(y,x);n++}else for(const p in x)if(y[p]===undefined||(p==='info'&&!y.info.length&&x.info.length)){y[p]=x[p];n++}}
+  for(const k of COLS)for(const x of b[k]){const y=a[k].find(z=>z.id===x.id);if(!y){/* 경험은 가져온 목록에서 앞에 있던 경험 바로 뒤에 넣는다 */const q=k==='exps'?a[k].findIndex(z=>z.id===b[k][b[k].indexOf(x)-1]?.id):-1;q<0?a[k].push(x):a[k].splice(q+1,0,x);n++}else if((k==='resume'||k==='exps'||k==='goals'||k==='events')&&(x.rev||0)>(y.rev||0)){Object.assign(y,x);n++}else for(const p in x)if(y[p]===undefined||(p==='info'&&!y.info.length&&x.info.length)){y[p]=x[p];n++}}
   for(const k of['phases','rules'])if(!a[k].length)a[k]=b[k];
   if(!a.criteria&&b.criteria)a.criteria=b.criteria;
   a.logs.sort((x,y)=>x.at<y.at?1:-1);
@@ -74,7 +76,7 @@ export function replace(d){S.D=norm(d);touch();flush()}
 /* GitHub 비공개 저장소 */
 export const tok=()=>ls.get(K+'-tok','sessionStorage')||ls.get(K+'-tok')||'';
 /* GitHub 로그인. 접근 토큰은 8시간짜리이고 갱신 토큰으로 자동으로 새로 받는다. */
-import{AUTH as SRV,REPO}from'./config.js?v=26';
+import{AUTH as SRV,REPO}from'./config.js?v=27';
 export const AUTH=SRV,GHWEB='https://github.com';
 const AK=K+'-auth',where=()=>ls.get(AK,'sessionStorage')?'sessionStorage':'localStorage';
 export const auth=()=>{try{return JSON.parse(ls.get(AK,where()))}catch{return null}};
@@ -146,7 +148,8 @@ export const disconnect=()=>{setAuth(null);setTok(null,false);ls.set(K+'-tok',nu
 
 export const file=(n,t,s)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 export function ics(D){const q=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),by=x=>new TextEncoder().encode(x).length,fold=s=>by(s)<=75?s:[...s].reduce((a,c)=>{if(by(a.at(-1)+c)>75)a.push(' ');a[a.length-1]+=c;return a},['']).join('\r\n'),d8=n=>day(n).replace(/-/g,''),t=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
-  const ev=[...D.tasks.filter(x=>x.date&&!x.done).map(x=>[x.id,x.title,x.date]),...D.companies.filter(c=>c.close&&c.stage!=='종료').map(c=>[c.id,`${c.name} 접수 마감${c.est?' (추정)':''}`,c.close])];
-  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//job-tracker//KO','CALSCALE:GREGORIAN',...ev.flatMap(([i,s,d])=>['BEGIN:VEVENT',`UID:${i}@job-tracker`,`DTSTAMP:${t}`,`DTSTART;VALUE=DATE:${d8(num(d))}`,`DTEND;VALUE=DATE:${d8(num(d)+1)}`,'SUMMARY:'+q(s),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(s),'TRIGGER:-P1D','END:VALARM','END:VEVENT']),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
+  const T=(d,h)=>`${d.replace(/-/g,'')}T${h.replace(':','')}00`,a=num(now()),life=D.events.filter(e=>e.d&&(e.kind!=='school'||e.me)).flatMap(e=>{if(!e.rep)return[[e.id,e.title,e.d,e]];const o=[],z=Math.min(e.until?num(e.until):1e9,a+180);for(let n=num(e.d);n<=z;n+=e.rep)if(n>=a&&!e.skip.includes(day(n)))o.push([`${e.id}-${day(n)}`,e.title,day(n),e]);return o});
+  const ev=[...life,...D.tasks.filter(x=>x.date&&!x.done).map(x=>[x.id,x.title,x.date]),...D.companies.filter(c=>c.close&&c.stage!=='종료').map(c=>[c.id,`${c.name} 접수 마감${c.est?' (추정)':''}`,c.close])];
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//job-tracker//KO','CALSCALE:GREGORIAN',...ev.flatMap(([i,s,d,e])=>['BEGIN:VEVENT',`UID:${i}@job-tracker`,`DTSTAMP:${t}`,...(e?.t1?[`DTSTART:${T(d,e.t1)}`,`DTEND:${T(d,e.t2||e.t1)}`]:[`DTSTART;VALUE=DATE:${d8(num(d))}`,`DTEND;VALUE=DATE:${d8(num(e?.end||d)+1)}`]),'SUMMARY:'+q(s),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(s),'TRIGGER:-P1D','END:VALARM','END:VEVENT']),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
 /* 버전 비교: 낱말 단위 LCS */
 export function diff(a,b){const x=a.split(/(\s+)/),y=b.split(/(\s+)/),n=x.length,m=y.length;if(n*m>4e6)return[[-1,a],[1,b]];const t=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)t[i][j]=x[i]===y[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);const o=[],p=(k,s)=>{const l=o.at(-1);l&&l[0]===k?l[1]+=s:o.push([k,s])};let i=0,j=0;while(i<n&&j<m)x[i]===y[j]?(p(0,x[i++]),j++):t[i+1][j]>=t[i][j+1]?p(-1,x[i++]):p(1,y[j++]);while(i<n)p(-1,x[i++]);while(j<m)p(1,y[j++]);return o}

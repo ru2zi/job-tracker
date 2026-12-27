@@ -1,7 +1,7 @@
 /* 이력 입력: 구분마다 필요한 칸만 보여 준다. 저장 형식은 그대로라 예전 이력도 같은 방식으로 고친다.
    [칸, 이름, {ph 예시, list 추천 값, t 종류, o 선택 항목, w 한 줄 전체}] x: 로 시작하는 칸은 추가 항목(ex)의 "이름: 값" 줄에 저장한다. */
-import{html,useState}from'./preact-htm.js';import*as M from'./store.js?v=26';
-import{I,Dialog,Opts,open,shut,rm,LAB}from'./app.js?v=26';
+import{html,useState}from'./preact-htm.js';import*as M from'./store.js?v=27';
+import{I,Dialog,Opts,open,shut,rm,LAB}from'./app.js?v=27';
 const D8='2025.08.25',D6='2025.08',O={o:1};
 export const FORM={
  학력:[['org','학교'],['title','과정·전공',{ph:'산업공학 학사'}],['x:구분','상태',{t:'sel',list:['재학','졸업','졸업 예정','수료','휴학']}],['grade','학점',{ph:'4.0/4.5'}],['from','입학',{ph:'2019.03'}],['to','졸업',{ph:'2027.08 예정'}],['x:주전공','주전공',O],['x:복수전공','복수전공·부전공',O],['x:영문 교명','영문 교명',O],['no','졸업증명서 번호',O],['desc','연구실, 논문 주제',{t:'area',o:1}]],
